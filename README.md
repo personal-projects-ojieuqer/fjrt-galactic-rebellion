@@ -6,7 +6,7 @@ JRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Aste
  Similar games to the game we are going to implement, and a brief description of them:
 
 + **Asteroids (1979)**: The Atari classic where the player controls a ship in an asteroid field, shooting to destroy obstacles and survive as long as possible.  
-<img src="https://github.com/user-attachments/assets/b4634033-615b-45d9-ba6d-adb5a56a3fce" width="300"/>
+<img src="https://github.com/user-attachments/assets/b4634033-615b-45d9-ba6d-adb5a56a3fce" width="300"/><br>
 
 + **Star Wars Arcade (1993)**: Arcade game developed by SEGA, using 3D polygonal graphics. The player pilots an X-Wing in intense space battles against imperial ships and destroys the Death Star. It is known for its fast pace and immersive space combat experience.  
 <img src="https://github.com/user-attachments/assets/1b32b2a4-f317-418f-a172-7cd9eb652e93" width="300"/>
