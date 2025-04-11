@@ -35,22 +35,22 @@ Galaxy Forces II (1988): An independent game that recreates classic spaceship ga
 
 + The construction of the project will integrate several essential concepts of Computer Graphics in WebGL:
 
-+ Construction of 3D objects:
++ ***Construction of 3D objects***:
   Creating simple models such as the player's ship, enemies and space obstacles.
 Applying textures and materials to make objects more realistic or stylized in an “arcade” style.
 
-+ Camera configuration:
++ ***Camera configuration***:
   Implementation of a third-person camera that follows the player's ship.
   Possibility of switching to an orthographic camera for an alternative perspective.
 
-+ Light configuration:
++ ***Light configuration***:
   Use of different types of lights (DirectionalLight to simulate stars, PointLight for explosions and AmbientLight for the environment).
   
-+ Interaction with the Scene:
++ ***Interaction with the Scene***:
   Full control of the ship with keyboard (movement) and mouse (aim/fire).
   Visual and audio feedback in interactions (e.g. explosions when hitting enemies).
   
-+ Animations:
++ ***Animations***:
   Simple animations for shots, moving enemies and explosions.
   Enemy entry animation and movement loop to simulate constant action.
 
