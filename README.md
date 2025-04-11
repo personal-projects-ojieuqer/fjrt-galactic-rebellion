@@ -9,21 +9,22 @@ JRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Aste
 ![image](https://github.com/user-attachments/assets/b4634033-615b-45d9-ba6d-adb5a56a3fce)
 
 
-+ Star Wars Arcade (1993): Arcade game developed by SEGA, using 3D polygonal graphics. The player pilots an X-Wing in intense space battles against imperial ships and destroys the Death Star. It is known for its fast pace and immersive space combat experience.
++ ***Star Wars Arcade (1993)***: Arcade game developed by SEGA, using 3D polygonal graphics. The player pilots an X-Wing in intense space battles against imperial ships and destroys the Death Star. It is known for its fast pace and immersive space combat experience.
   
 ![image](https://github.com/user-attachments/assets/1b32b2a4-f317-418f-a172-7cd9eb652e93)
 
 
-+ Star Wars Trilogy Arcade (1998): An arcade from SEGA that adapts iconic moments from the original Star Wars trilogy. It includes space combat sequences, lightsaber duels and ground battles, offering a varied and visually impressive experience for the time.
++ ***Star Wars Trilogy Arcade (1998)***: An arcade from SEGA that adapts iconic moments from the original Star Wars trilogy. It includes space combat sequences, lightsaber duels and ground battles, offering a varied and visually impressive experience for the time.
   
 ![image](https://github.com/user-attachments/assets/1732badc-a849-4abd-ae73-c0c447d687e3)
 
 
-+ Star Wars (Atari, 1983): An arcade game based on “Star Wars: Episode IV”, where the player pilots an X-Wing and faces off against TIE fighters and the Death Star, using 3D vector graphics. It is one of the first examples of space combat in three dimensions.
++ ***Star Wars (Atari, 1983)***: An arcade game based on “Star Wars: Episode IV”, where the player pilots an X-Wing and faces off against TIE fighters and the Death Star, using 3D vector graphics. It is one of the first examples of space combat in three dimensions.
+
 ![image](https://github.com/user-attachments/assets/c4233e33-06fe-47b5-b24e-7e672435bd4c)
 
 
-Galaxy Forces II (1988): An independent game that recreates classic spaceship gameplay with realistic gravity physics. The player controls a ship in dangerous environments, completing missions such as rescuing survivors and destroying enemy bases, combining arcade action with precision control.
++ ***Galaxy Forces II (1988)***: An independent game that recreates classic spaceship gameplay with realistic gravity physics. The player controls a ship in dangerous environments, completing missions such as rescuing survivors and destroying enemy bases, combining arcade action with precision control.
 
 ![image](https://github.com/user-attachments/assets/b5895e2e-0a6f-464c-a746-7db80695c0df)
 
