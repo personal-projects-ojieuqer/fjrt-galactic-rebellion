@@ -1,5 +1,6 @@
 # JRT: Galactic Rebellion***
-	<br>	<br>
+
+
 JRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Asteroids” and the various games related to the Star Wars theme (Star Wars Arcade (1993), Star Wars Trilogy Arcade (1998), Star Wars (Atari, 1983)), including the saga itself. We've kept the essence of the original game - piloting a spaceship destroying asteroids - but expanded the concept to a 3D environment and introduced new mechanics and tools inspired by the Star Wars universe. In addition, the player faces not only asteroids, but also enemy ships with the aim of establishing peace in the galaxy.
 
  Similar games to the game we are going to implement, and a brief description of them:
@@ -20,7 +21,7 @@ JRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Aste
 <img src="https://github.com/user-attachments/assets/b5895e2e-0a6f-464c-a746-7db80695c0df" width="300"/>
 
 
-	<br>	<br>
+
 **Our game proposal, base, and possible improvements:**
 
 + As far as our proposal is concerned, it is based on recreating Asteroids, but this time in a fully three-dimensional environment, in which the player will be able to move freely in all directions of space and will control a spaceship on a combat mission, facing enemy ships in three-dimensional scenarios generated with the three.js library.The main objective will be to destroy enemies, avoid space hazards and restore peace to the galaxy.
