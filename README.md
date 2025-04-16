@@ -1,7 +1,7 @@
-# JRT: Galactic Rebellion
+# FJRT: Galactic Rebellion
 
 
-JRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Asteroids” and the various games related to the Star Wars theme (Star Wars Arcade (1993), Star Wars Trilogy Arcade (1998), Star Wars (Atari, 1983)), including the saga itself. We've kept the essence of the original game - piloting a spaceship destroying asteroids - but expanded the concept to a 3D environment and introduced new mechanics and tools inspired by the Star Wars universe. In addition, the player faces not only asteroids, but also enemy ships with the aim of establishing peace in the galaxy.
+FJRT: Galactic Rebellion is a modern reinterpretation of the 1979 classic “Asteroids” and the various games related to the Star Wars theme (Star Wars Arcade (1993), Star Wars Trilogy Arcade (1998), Star Wars (Atari, 1983)), including the saga itself. We've kept the essence of the original game - piloting a spaceship destroying asteroids - but expanded the concept to a 3D environment and introduced new mechanics and tools inspired by the Star Wars universe. In addition, the player faces not only asteroids, but also enemy ships with the aim of establishing peace in the galaxy.
 
  Similar games to the game we are going to implement, and a brief description of them:
 
