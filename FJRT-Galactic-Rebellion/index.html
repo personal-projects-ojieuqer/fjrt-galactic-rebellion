@@ -3,13 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FJRT: Galactic Rebellion</title>
-  <style>
-    body { margin: 0; overflow: hidden; }
-    canvas { display: block; }
-  </style>
+  <title>FJRT: Galatic Rebellion</title>
+
+  <!-- Estilo e fonte -->
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- Menu Inicial -->
+  <div id="menu">
+    <div class="logo-container">
+      <div class="logo-line top">GALACTIC</div>
+      <div class="logo-line bottom">REBELLION</div>
+      <div class="logo-sub">POWERED BY FJRT</div>
+    </div>
+    
+    <div class="menu-buttons">
+      <button id="startBtn">PLAY</button>
+      <button id="instructionsBtn">INSTRUCTIONS</button>
+      <button id="creditsBtn">CREDITS</button>
+      <button id="exitBtn">EXIT</button>
+    </div>
+
+    <div id="submenu">
+      <p id="submenu-text"></p>
+      <button id="backBtn">Voltar</button>
+    </div>
+  </div>
+
+  <!-- Ligação ao ficheiro principal -->
   <script type="module" src="./main.js"></script>
 </body>
 </html>

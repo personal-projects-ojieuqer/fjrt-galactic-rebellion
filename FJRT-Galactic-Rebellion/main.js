@@ -1,7 +1,6 @@
 import * as THREE from './libs/three.module.js';
-import { loadTexture, loadAudio } from './src/core/loader.js';
-import { PlayerShip } from './src/objects/playerShip.js';
-import { setupKeyboardControls } from './src/controls/inputHandler.js';
+import { loadAudio } from './src/core/loader.js';
+import { showMainMenu } from './src/scenes/mainMenu.js';
 
 const scene = new THREE.Scene();
 
@@ -11,7 +10,12 @@ camera.position.set(0, 1, 5);
 
 // 🖥️ Renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setClearColor(0x000000); // fundo preto sólido
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.style.position = 'absolute';
+renderer.domElement.style.top = 0;
+renderer.domElement.style.left = 0;
+renderer.domElement.style.zIndex = 1;
 document.body.appendChild(renderer.domElement);
 
 // 💡 Luzes
@@ -25,37 +29,25 @@ const listener = new THREE.AudioListener();
 camera.add(listener);
 let explosionSound;
 loadAudio('./media/audio/explosion-312361.mp3', listener, (sound) => {
-    explosionSound = sound;
-    sound.setLoop(false);
-    sound.setVolume(0.5);
+  explosionSound = sound;
+  sound.setLoop(false);
+  sound.setVolume(0.5);
 });
 window.addEventListener('click', () => {
-    if (explosionSound) {
-        explosionSound.stop();
-        explosionSound.play();
-    }
+  if (explosionSound) {
+    explosionSound.stop();
+    explosionSound.play();
+  }
 });
 
-// 🌌 Fundo
-loadTexture('./media/textures/fundo.jpg', (texture) => {
-    scene.background = texture;
+// Mostrar menu
+window.addEventListener('DOMContentLoaded', () => {
+  showMainMenu();
 });
 
-// ✅ Nave controlada
-const playerShip = new PlayerShip(scene);
-setupKeyboardControls(playerShip);
-
-// 🧱 Cubo de referência
-const cube = new THREE.Mesh(
-    new THREE.BoxGeometry(),
-    new THREE.MeshStandardMaterial({ color: 0x00ff00 })
-);
-scene.add(cube);
-
-// 🎮 Loop
+// 🎮 Loop de renderização
 function animate() {
-    requestAnimationFrame(animate);
-    playerShip.update();
-    renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+  renderer.render(scene, camera);
 }
 animate();
