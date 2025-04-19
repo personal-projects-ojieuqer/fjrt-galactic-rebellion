@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>FJRT: Galactic Rebellion</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: black;
+            font-family: sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #selectionContainer {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 50px;
+        }
+        .shipOption {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            width: 600px;
+            height: 450px;
+            border: 1px solid white;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px 30px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Escolhe a Tua Nave</h1>
+    <div id="selectionContainer">
+        <div class="shipOption">
+            <canvas id="ship1"></canvas>
+            <button onclick="selectShip('xwing')">Selecionar X-Wing</button>
+        </div>
+        <div class="shipOption">
+            <canvas id="ship2"></canvas>
+            <button onclick="selectShip('starfighter')">Selecionar Starfighter</button>
+        </div>
+    </div>
+
+
+</body>
+</html>
