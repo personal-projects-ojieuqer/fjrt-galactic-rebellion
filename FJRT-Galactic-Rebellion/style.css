@@ -1,4 +1,5 @@
 /* Estilo base */
+
 body {
     margin: 0;
     padding: 0;
@@ -10,6 +11,9 @@ body {
   
   #menu {
     position: absolute;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 40px;
+    border-radius: 12px;
     top: 60px; /* afasta do topo */
     left: 50%;
     transform: translateX(-50%);
@@ -18,9 +22,12 @@ body {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    background-color: transparent;
+    background: none;
   }
-  
+  #menu p {
+    color: #fff;
+    text-shadow: 2px 2px 4px #000;
+  }
   
   #menu h1 {
     font-family: 'Black Han Sans', sans-serif;
@@ -144,3 +151,96 @@ body {
     letter-spacing: 1px;
   }
   
+  /* 🎥 Vídeo de fundo */
+#bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1; /* podes ajustar para mais ou menos visível */
+}
+#menu.showing-instructions {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  max-width: 800px;
+}
+
+#menu.showing-instructions p,
+#menu.showing-instructions li {
+  color: #ffffff;
+  text-shadow: 2px 2px 6px #000;
+}
+#menu.showing-instructions ul {
+  padding-left: 20px; /* ou menos, se quiseres mais colado */
+  list-style: none;
+}
+
+#menu.showing-instructions li {
+  position: relative;
+  padding-left: 1.2em;
+  text-align: left;
+}
+
+#menu.showing-instructions li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #fff;
+}
+
+#menu.showing-credits {
+  position: fixed; /* Para posicionar ao centro do ecrã */
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+  backdrop-filter: blur(5px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 600px;
+  text-align: center;
+  z-index: 10;
+}
+
+
+#menu.showing-credits p,
+#menu.showing-credits li,
+#menu.showing-credits h2 {
+  color: #ffffff;
+  text-shadow: 2px 2px 6px #000;
+  text-align: center;
+}
+
+#menu.showing-credits ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+#menu.showing-credits li {
+  margin: 10px 0;
+  position: relative;
+  padding-left: 1.2em;
+  text-align: left;
+}
+
+#menu.showing-credits li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: #fff;
+}
