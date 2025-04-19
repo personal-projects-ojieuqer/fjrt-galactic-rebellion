@@ -2,6 +2,10 @@ import { showMainMenu } from './mainMenu.js';
 
 export function showInstrucoes() {
   const menu = document.getElementById('menu');
+  
+  // Aplica a classe de instruções ANTES do conteúdo novo
+  menu.classList.add('showing-instructions');
+
   menu.innerHTML = `
     <h2>HOW TO PLAY</h2>
     <p>Welcome to Galactic Rebellion. Choose between <em>Campaign Mode</em> or <em>Free Mode</em>.</p>
@@ -13,6 +17,7 @@ export function showInstrucoes() {
     </ul>
     <button id="backBtn">Voltar</button>
   `;
+
   menu.style.display = 'flex';
   fadeIn(menu);
 
@@ -20,6 +25,7 @@ export function showInstrucoes() {
     fadeOut(menu, showMainMenu);
   });
 }
+
 
 function fadeOut(element, callback) {
   element.style.opacity = 1;

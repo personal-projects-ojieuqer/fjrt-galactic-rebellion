@@ -3,7 +3,9 @@ import { showCreditos } from './credits.js';
 
 export function showMainMenu() {
     const menu = document.getElementById('menu');
-    
+      // Remover qualquer estilo especial anterior
+    menu.classList.remove('showing-instructions');
+    menu.classList.remove('showing-credits');
     
     menu.innerHTML = `
       <h1>GALACTIC <br> REBELLION</h1>
