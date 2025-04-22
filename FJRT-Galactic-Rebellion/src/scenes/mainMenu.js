@@ -30,7 +30,7 @@ export function showMainMenu() {
   
       playBtn?.addEventListener('click', () => {
         fadeOut(menu, () => {
-          alert("Jogo iniciado (placeholder)");
+          window.location.href = "mode-selection.html";
         });
       });
   

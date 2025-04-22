@@ -2,7 +2,7 @@ import * as THREE from './libs/three.module.js';
 import { loadAudio } from './src/core/loader.js';
 import { showMainMenu } from './src/scenes/mainMenu.js';
 
-function createBackgroundVideo() {
+export function createBackgroundVideo() {
   const video = document.createElement('video');
   video.id = 'bg-video';
   video.src = './media/video/background.mp4';
@@ -68,8 +68,8 @@ loadAudio('./media/audio/explosion-312361.mp3', listener, (sound) => {
 
 window.addEventListener('click', () => {
   if (explosionSound) {
-    explosionSound.stop();
-    explosionSound.play();
+    //explosionSound.stop();
+    //explosionSound.play();
   }
 });
 

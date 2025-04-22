@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>FJRT: Galactic Rebellion</title>
+
+  <!-- Estilo e fonte -->
+  <link rel="stylesheet" href="style.css" />   
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+</head>
+<body>
+  <button id="backButton" onclick="goBack()">Back</button>
+
+  <h1 class="glow-title">Select your SpaceShip</h1>
+
+  <div id="selectionContainer">
+    <div class="shipOption">
+      <canvas id="ship1"></canvas>
+      <button onclick="selectShip('xwing')">Select X-Wing</button>
+    </div>
+    <div class="shipOption">
+      <canvas id="ship2"></canvas>
+      <button onclick="selectShip('starfighter')">Select Starfighter</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="./shipSelect.js"></script>
+</body>
+</html>
