@@ -37,7 +37,7 @@ let autoRotateTimeout;
 const loader = new GLTFLoader();
 loader.load('./media/models/x-wing.glb', (gltf) => {
     const model = gltf.scene;
-    model.scale.set(0.05, 0.05, 0.05);
+    model.scale.set(0.04, 0.04, 0.04);
     model.rotation.y = Math.PI;
     model.position.set(0, -0.1, 0);
     scene.add(model);
@@ -85,7 +85,7 @@ loader2.load('./media/models/falcon.glb', (gltf) => {
     const model2 = gltf.scene;
     model2.scale.set(0.03, 0.03, 0.03);
     model2.rotation.y = Math.PI;
-    model2.position.set(0, -0.2, 0);
+    model2.position.set(0, -0.1, 0);
     scene2.add(model2);
     
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
@@ -103,3 +103,21 @@ loader2.load('./media/models/falcon.glb', (gltf) => {
 }, undefined, (error) => {
     console.error('Erro ao carregar Falcon:', error);
 });
+
+//Assim, quando o jogador clicar em "Select X-Wing" ou "Select Starfighter", 
+// o jogo guarda a nave e já sabe o modo, depois envia para game.html.
+function selectShip(shipName) {
+    const mode = localStorage.getItem("gameMode"); // já foi guardado antes
+    localStorage.setItem("selectedShip", shipName);
+    console.log("Selecionado:", shipName, "Modo:", mode);
+  
+    // Por agora vamos apenas redirecionar para o jogo
+    window.location.href = "game.html";
+  }
+  window.selectShip = selectShip;
+  
+  window.selectShip = function (shipName) {
+    localStorage.setItem("selectedShip", shipName);
+    window.location.href = "game.html";
+  };
+  
