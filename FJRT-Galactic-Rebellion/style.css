@@ -1,366 +1,408 @@
 /* Estilo base */
 
 body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Orbitron', sans-serif;
-    overflow: hidden;
-    color: white;
-    position: relative;
-  }
-  
-  #menu {
-    position: absolute;
-    background-color: rgba(0, 0, 0, 0.6);
-    padding: 40px;
-    border-radius: 12px;
-    top: 60px; /* afasta do topo */
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    background: none;
-  }
-  #menu p {
-    color: #fff;
-    text-shadow: 2px 2px 4px #000;
-  }
-  
-  #menu h1 {
-    font-family: 'Black Han Sans', sans-serif;
-    font-size: 4rem;
-    letter-spacing: 2px;
-    line-height: 1;
-    color: white;
-    text-shadow: 0 0 12px #00f0ff;
-    margin: 0;
-    text-transform: uppercase;
-  }
-  
-  #menu h2 {
-    font-size: 1.2rem;
-    color: white;
-    letter-spacing: 3px;
-    margin: 12px 0 40px;
-  }
-  
-  
-  .menu-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-top: 20px;
-  }
-  
-  #menu button {
-    font-size: 1.2rem;
-    padding: 12px 24px;
-    background-color: black;
-    border: 2px solid yellow;
-    color: yellow;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: 0.3s ease;
-    min-width: 180px;
-    text-shadow: none;
-  }
-  
-  
-  #menu button:hover {
-    background-color: yellow;
-    color: black;
-  }
-  #submenu {
-  display: none;
+  margin: 0;
+  padding: 0;
+  font-family: 'Orbitron', sans-serif;
+  overflow: hidden;
+  color: white;
+  position: relative;
+}
+
+/* Canvas do jogo (onde o fundo preto e a nave ficam visíveis) */
+#gameCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: black;  /* Fundo preto do jogo */
+  z-index: -1; /* Canvas vai ficar embaixo */
+}
+
+/* Estilo do HUD */
+#hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: white;
+  font-size: 20px;
+  z-index: 10;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 10px;
+  border-radius: 8px;
+  width: 220px;
+}
+
+#points, #time {
+  margin: 5px 0;
+}
+
+#health-bar-container {
+  margin-top: 10px;
+  width: 200px;
+  height: 20px;
+  background-color: #333;
+}
+
+#health-bar {
+  height: 100%;
+  background-color: green;
+  width: 100%;
+  border-radius: 8px;
+}
+
+#menu {
+  position: absolute;
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 40px;
+  border-radius: 12px;
+  top: 60px; /* afasta do topo */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   text-align: center;
-  height: 100vh;
-  max-width: 800px;
-  margin: 0 auto;
+  background: none;
+}
+#menu p {
+  color: #fff;
+  text-shadow: 2px 2px 4px #000;
+}
+
+#menu h1 {
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: 4rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: white;
+  text-shadow: 0 0 12px #00f0ff;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+#menu h2 {
+  font-size: 1.2rem;
+  color: white;
+  letter-spacing: 3px;
+  margin: 12px 0 40px;
+}
+
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+#menu button {
+  font-size: 1.2rem;
+  padding: 12px 24px;
+  background-color: black;
+  border: 2px solid yellow;
+  color: yellow;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  min-width: 180px;
+  text-shadow: none;
+}
+
+
+#menu button:hover {
+  background-color: yellow;
+  color: black;
+}
+#submenu {
+display: none;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+height: 100vh;
+max-width: 800px;
+margin: 0 auto;
 }
 
 #submenu p {
-  font-size: 1.1rem;
-  margin: 10px 0;
-  color: #00ffff;
+font-size: 1.1rem;
+margin: 10px 0;
+color: #00ffff;
 }
 
 #submenu small {
-  color: #ccc;
-  margin-top: 20px;
-  display: block;
+color: #ccc;
+margin-top: 20px;
+display: block;
 }
 
 #submenu button {
+margin-top: 30px;
+}
+
+
+#submenu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#submenu li {
+  margin: 10px 0;
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+
+/* Fade effect */
+.fade {
+  transition: opacity 0.8s ease;
+  opacity: 1;
+}.logo-container {
+  text-align: center;
+  margin-bottom: 40px;
+  font-family: 'Orbitron', sans-serif;
+  line-height: 1.1;
+}
+
+.logo-line {
+  color: #ffffff;
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.logo-line.top {
+  font-size: 3.5rem;
+}
+
+.logo-line.bottom {
+  font-size: 3.5rem;
+  padding-top: 12px;
+  border-top: 12px solid #ffffff;
+  display: inline-block;
+}
+
+.logo-sub {
+  font-size: 1.1rem;
+  margin-top: 15px;
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+.glow-title {
+  font-family: 'Black Han Sans', sans-serif;
+  font-size: 40px;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow:
+    0 0 5px #00ffffd6,
+    0 0 10px #00ffffd6,
+    0 0 20px #00ffffd6,
+    0 0 40px #00ffffd6;
   margin-top: 30px;
 }
 
-  
-  #submenu ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  
-  #submenu li {
-    margin: 10px 0;
-    font-size: 1rem;
-    color: #ffffff;
-  }
-  
-  
-  /* Fade effect */
-  .fade {
-    transition: opacity 0.8s ease;
-    opacity: 1;
-  }.logo-container {
-    text-align: center;
-    margin-bottom: 40px;
-    font-family: 'Orbitron', sans-serif;
-    line-height: 1.1;
-  }
-  
-  .logo-line {
-    color: #ffffff;
-    text-transform: uppercase;
-    font-weight: 900;
-    letter-spacing: 2px;
-    margin: 0;
-  }
-  
-  .logo-line.top {
-    font-size: 3.5rem;
-  }
-  
-  .logo-line.bottom {
-    font-size: 3.5rem;
-    padding-top: 12px;
-    border-top: 12px solid #ffffff;
-    display: inline-block;
-  }
-  
-  .logo-sub {
-    font-size: 1.1rem;
-    margin-top: 15px;
-    color: #ffffff;
-    letter-spacing: 1px;
-  }
-  
-  .glow-title {
-    font-family: 'Black Han Sans', sans-serif;
-    font-size: 40px;
-    line-height: 1.1;
-    color: #ffffff;
-    text-shadow:
-      0 0 5px #00ffffd6,
-      0 0 10px #00ffffd6,
-      0 0 20px #00ffffd6,
-      0 0 40px #00ffffd6;
-    margin-top: 30px;
-  }
-  
-  
-  /* 🎥 Vídeo de fundo */
+
+/* 🎥 Vídeo de fundo */
 #bg-video {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  object-fit: cover;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 1; /* podes ajustar para mais ou menos visível */
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+object-fit: cover;
+z-index: -1;
+pointer-events: none;
+opacity: 1; /* podes ajustar para mais ou menos visível */
 }
 #menu.showing-instructions {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.7);
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-  backdrop-filter: blur(5px);
-  max-width: 800px;
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+background-color: rgba(0, 0, 0, 0.7);
+padding: 40px;
+border-radius: 16px;
+box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+backdrop-filter: blur(5px);
+max-width: 800px;
 }
 
 #menu.showing-instructions p,
 #menu.showing-instructions li {
-  color: #ffffff;
-  text-shadow: 2px 2px 6px #000;
+color: #ffffff;
+text-shadow: 2px 2px 6px #000;
 }
 #menu.showing-instructions ul {
-  padding-left: 20px; /* ou menos, se quiseres mais colado */
-  list-style: none;
+padding-left: 20px; /* ou menos, se quiseres mais colado */
+list-style: none;
 }
 
 #menu.showing-instructions li {
-  position: relative;
-  padding-left: 1.2em;
-  text-align: left;
+position: relative;
+padding-left: 1.2em;
+text-align: left;
 }
 
 #menu.showing-instructions li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: #fff;
+content: '•';
+position: absolute;
+left: 0;
+color: #fff;
 }
 
 #menu.showing-credits {
-  position: fixed; /* Para posicionar ao centro do ecrã */
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: rgba(0, 0, 0, 0.7);
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-  backdrop-filter: blur(5px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 600px;
-  text-align: center;
-  z-index: 10;
+position: fixed; /* Para posicionar ao centro do ecrã */
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+background-color: rgba(0, 0, 0, 0.7);
+padding: 40px;
+border-radius: 16px;
+box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+backdrop-filter: blur(5px);
+display: flex;
+flex-direction: column;
+align-items: center;
+max-width: 600px;
+text-align: center;
+z-index: 10;
 }
 
 
 #menu.showing-credits p,
 #menu.showing-credits li,
 #menu.showing-credits h2 {
-  color: #ffffff;
-  text-shadow: 2px 2px 6px #000;
-  text-align: center;
+color: #ffffff;
+text-shadow: 2px 2px 6px #000;
+text-align: center;
 }
 
 #menu.showing-credits ul {
-  list-style: none;
-  padding-left: 0;
+list-style: none;
+padding-left: 0;
 }
 
 #menu.showing-credits li {
-  margin: 10px 0;
-  position: relative;
-  padding-left: 1.2em;
-  text-align: left;
+margin: 10px 0;
+position: relative;
+padding-left: 1.2em;
+text-align: left;
 }
 
 #menu.showing-credits li::before {
-  content: '•';
-  position: absolute;
-  left: 0;
-  color: #fff;
+content: '•';
+position: absolute;
+left: 0;
+color: #fff;
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  font-family: sans-serif;
-  color: rgb(38, 90, 173);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 100vh;
-  background-image: url('./media/textures/fundooo.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-  overflow: hidden;
+margin: 0;
+padding: 0;
+font-family: sans-serif;
+color: rgb(38, 90, 173);
+display: flex;
+flex-direction: column;
+align-items: center;
+height: 100vh;
+background-image: url('./media/textures/fundooo.jpg');
+background-size: cover;
+background-position: center;
+background-repeat: no-repeat;
+position: relative;
+overflow: hidden;
 }
 
 #selectionContainer {
-  display: flex;
-  justify-content: center;
-  gap: 50px;
-  margin-top: 50px;
+display: flex;
+justify-content: center;
+gap: 50px;
+margin-top: 50px;
 }
 
 .shipOption {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+display: flex;
+flex-direction: column;
+align-items: center;
 }
 
 canvas {
-  background-color: rgba(33, 32, 32, 0.879);
-  width: 550px;
-  height: 450px;
-  border: 2px solid rgb(0, 0, 0);
+background-color: rgba(33, 32, 32, 0.879);
+width: 550px;
+height: 450px;
+border: 2px solid rgb(0, 0, 0);
 }
 
 button {
-  margin-top: 15px;
-  padding: 10px 30px;
-  font-size: 18px;
-  cursor: pointer;
+margin-top: 15px;
+padding: 10px 30px;
+font-size: 18px;
+cursor: pointer;
 }
 
 #backButton {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  font-size: 18px;
-  padding: 10px 30px;
-  background-color: #ff5050;
-  color: white;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  z-index: 2;
+position: absolute;
+top: 20px;
+left: 20px;
+font-size: 18px;
+padding: 10px 30px;
+background-color: #ff5050;
+color: white;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+z-index: 2;
 }
 
 /* Estilo para mode-selection.html */
 
 .mode-buttons {
-  display: flex;
-  gap: 60px;
-  z-index: 1;
-  margin-top: 20px;
+display: flex;
+gap: 60px;
+z-index: 1;
+margin-top: 20px;
 }
 
 .mode-buttons button {
-  padding: 20px 50px;
-  font-size: 24px;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: transform 0.2s;
+padding: 20px 50px;
+font-size: 24px;
+border: none;
+border-radius: 12px;
+cursor: pointer;
+transition: transform 0.2s;
 }
 
 .mode-buttons button:hover {
-  transform: scale(1.05);
+transform: scale(1.05);
 }
 
 #storyMode {
-  background-color: #ff8800;
-  color: black;
+background-color: #ff8800;
+color: black;
 }
 
 #freeMode {
-  background-color: #00ffaa;
-  color: black;
+background-color: #00ffaa;
+color: black;
 }
 
 #backButton {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  font-size: 18px;
-  padding: 10px 30px;
-  background-color: #ff5050;
-  color: white;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  z-index: 2;
+position: absolute;
+top: 20px;
+left: 20px;
+font-size: 18px;
+padding: 10px 30px;
+background-color: #ff5050;
+color: white;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+z-index: 2;
 }
-
 
