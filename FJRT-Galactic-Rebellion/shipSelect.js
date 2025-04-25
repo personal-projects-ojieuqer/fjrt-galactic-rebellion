@@ -61,7 +61,7 @@ renderer2.setSize(canvas2.clientWidth, canvas2.clientHeight);
 
 const scene2 = new THREE.Scene();
 const camera2 = new THREE.PerspectiveCamera(45, canvas2.clientWidth / canvas2.clientHeight, 0.1, 100);
-camera2.position.set(0, 0, 9);
+camera2.position.set(0, 0, 13);
 
 const controls2 = new OrbitControls(camera2, renderer2.domElement);
 controls2.enableDamping = true;
@@ -87,6 +87,10 @@ loader2.load('./media/models/falcon.glb', (gltf) => {
     model2.rotation.y = Math.PI;
     model2.position.set(0, -0.2, 0);
     scene2.add(model2);
+    
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
+    directionalLight.position.set(10, 10, 10);
+    scene2.add(directionalLight);
 
     function animate2() {
         requestAnimationFrame(animate2);
