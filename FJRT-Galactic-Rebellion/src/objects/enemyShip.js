@@ -1,4 +1,4 @@
-import * as THREE from '../libs/three.module.js';
+import * as THREE from '../../libs/three.module.js';
 
 export class EnemyShip {
   constructor(textures = {}) {
@@ -9,10 +9,12 @@ export class EnemyShip {
   }
 
   #createCore() {
-    const texture = new THREE.TextureLoader().load(this.textures.core || './media/textures/tie-core.jpg');
-
+    // USAR textura de asteroide como substituto de tie-core.jpg
+    const texture = new THREE.TextureLoader().load('./media/textures/asteroide.jpg');
+ 
     const geometry = new THREE.SphereGeometry(0.5, 32, 32, Math.PI / 6, Math.PI * (2 / 3), Math.PI / 6, Math.PI * (2 / 3));
-    const material = new THREE.MeshStandardMaterial({ map: texture, metalness: 0.5, roughness: 0.6 });
+    const material = new THREE.MeshStandardMaterial({ map: texture, metalness: 0.3, roughness: 0.4, color: 0x333333, emissive: new THREE.Color(0x111111), // brilho sutil
+  emissiveIntensity: 0.2 });
 
     const core = new THREE.Mesh(geometry, material);
     core.position.set(0.3, 0, 0);
@@ -31,7 +33,8 @@ export class EnemyShip {
     }
     shape.closePath();
 
-    const texture = new THREE.TextureLoader().load(this.textures.wing || './media/textures/painel.jpg');
+    // USAR textura de asteroide como substituto de painel.jpg
+    const texture = new THREE.TextureLoader().load('./media/textures/asteroide.jpg');
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.repeat.set(3, 3);
 
