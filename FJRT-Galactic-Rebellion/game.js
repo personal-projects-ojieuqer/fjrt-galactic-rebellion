@@ -1,36 +1,72 @@
 import * as THREE from './libs/three.module.js';
 import { GLTFLoader } from './libs/GLTFLoader.js';
 
+import { Asteroide } from './src/objects/asteroid.js';
+import { EnemyShip } from './src/objects/enemyShip.js';
+
 // Variáveis globais
 let ship, asteroids = [], enemyShips = [], shots = [];
 let points = 0, health = 100, timeSurvived = 0;
 let gameTime = 0;
 let shipSpeed = 0.1;
 let keys = {};
+let asteroidSpawnCooldown = 200;  // atraso inicial (~3.3s)
+let enemySpawnCooldown = 300;     // atraso inicial (~5s)
+let isGameOver = false;
+
 
 // Configuração inicial da cena
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000); // fundo preto
-const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-camera.position.set(0, 0, 15);  // Ajustar a posição z da câmera
+const loader = new THREE.TextureLoader();
+loader.load('./media/textures/space.jpg', function (texture) {
+  scene.background = texture;
+});
+let camera, perspectiveCamera, orthoCamera;
+const aspect = window.innerWidth / window.innerHeight;
+
+// Câmara Perspetiva
+perspectiveCamera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+perspectiveCamera.position.set(0, 0, 15);
+
+// Câmara Ortográfica
+const frustumSize = 20;
+orthoCamera = new THREE.OrthographicCamera(
+  (frustumSize * aspect) / -2,
+  (frustumSize * aspect) / 2,
+  frustumSize / 2,
+  frustumSize / -2,
+  0.1,
+  1000
+);
+orthoCamera.position.set(0, 0, 15);
+
+// Começar com perspetiva
+camera = perspectiveCamera;
+
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
 // Luz ambiente
-const light = new THREE.HemisphereLight(0xffffff, 0x222222, 1);  // Luz ambiente com intensidade reduzida
+const light = new THREE.HemisphereLight(0xffffff, 0x333333, 0.5);  // Luz ambiente com intensidade reduzida
 scene.add(light);
 
 // Adicionando luz direcional para iluminar mais a nave
-const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);  // Luz direcional com intensidade reduzida
-directionalLight.position.set(1, 1, 1).normalize();  // Posiciona a luz
+const directionalLight = new THREE.DirectionalLight(0xffffff, 2);  // Luz direcional com intensidade reduzida
+directionalLight.position.set(2, 3, 5).normalize();  // Posiciona a luz
 scene.add(directionalLight);
 
 // Adicionar luz pontual
-const pointLight = new THREE.PointLight(0xffffff, 1, 50);  // Luz pontual com intensidade reduzida
+const pointLight = new THREE.PointLight(0xffffff, 1.2, 100);  // Luz pontual com intensidade reduzida
 pointLight.position.set(0, 5, 10);  // Posição da luz
 scene.add(pointLight);
+
+//Adicionar uma luz ambiente fraca
+//Para evitar que tudo fique completamente escuro onde não há luz direta
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+
 
 // Função para carregar a nave
 function loadShip(shipName) {
@@ -64,10 +100,14 @@ if (selectedShip) {
 // Função para criar asteroides
 function createAsteroids() {
   for (let i = 0; i < 5; i++) {
-    const geometry = new THREE.SphereGeometry(0.3, 8, 8);
-    const material = new THREE.MeshBasicMaterial({ color: 0x888888 });
-    const asteroid = new THREE.Mesh(geometry, material);
-    asteroid.position.set(Math.random() * 10 - 5, Math.random() * 10 - 5, Math.random() * -30);
+    const asteroidObj = new Asteroide();
+    const asteroid = asteroidObj.getMesh();
+    asteroid.position.set(
+    Math.random() * 10 - 5,
+    Math.random() * 10 - 5,
+    -10
+   );
+
     scene.add(asteroid);
     asteroids.push(asteroid);
   }
@@ -76,10 +116,14 @@ function createAsteroids() {
 // Função para criar inimigos
 function createEnemyShips() {
   for (let i = 0; i < 2; i++) {
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    const material = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-    const enemy = new THREE.Mesh(geometry, material);
-    enemy.position.set(Math.random() * 10 - 5, Math.random() * 10 - 5, Math.random() * -30);
+    const enemyObj = new EnemyShip();
+    const enemy = enemyObj.getMesh();
+    enemy.position.set(
+    Math.random() * 10 - 5,
+    Math.random() * 10 - 5,
+    -10  // Em vez de -30
+    );
+
     scene.add(enemy);
     enemyShips.push(enemy);
   }
@@ -101,7 +145,7 @@ function shoot() {
   shots.push(shot);
 
   // Tocar o som do laser
-  const laserSound = new Audio('./media/audio/laser.mp3');
+  const laserSound = new Audio('./media/audio/laser-312360.mp3');
   laserSound.play();
 }
 
@@ -113,8 +157,18 @@ function moveShip() {
   if (keys['d'] || keys['arrowright']) ship.position.x += shipSpeed;
 }
 
+function toggleCamera() {
+  if (camera === perspectiveCamera) {
+    camera = orthoCamera;
+  } else {
+    camera = perspectiveCamera;
+  }
+}
+
 // Função para animar o jogo
 function animate() {
+  if (isGameOver) return; // PARA a animação se o jogo acabou
+
   requestAnimationFrame(animate);
 
   // Atualizar tempo
@@ -123,17 +177,65 @@ function animate() {
   // Mover a nave
   moveShip();
 
+  // Spawn de asteroides
+asteroidSpawnCooldown--;
+if (asteroidSpawnCooldown <= 0 && asteroids.length < 10) {
+  let x, y;
+  do {
+    x = Math.random() * 10 - 5;
+    y = Math.random() * 10 - 5;
+  } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);  // distância mínima
+
+  const asteroidObj = new Asteroide();
+  const asteroid = asteroidObj.getMesh();
+  asteroid.position.set(x, y, -15);
+
+  scene.add(asteroid);
+  asteroids.push(asteroid);
+  asteroidSpawnCooldown = 150;  // intervalo normal após o primeiro
+}
+
+
+// Spawn de naves inimigas
+enemySpawnCooldown--;
+if (enemySpawnCooldown <= 0 && enemyShips.length < 5) {
+  let x, y;
+  do {
+    x = Math.random() * 10 - 5;
+    y = Math.random() * 10 - 5;
+  } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);
+
+  const enemyObj = new EnemyShip();
+  const enemy = enemyObj.getMesh();
+  enemy.position.set(x, y, -15);
+
+  scene.add(enemy);
+  enemyShips.push(enemy);
+  enemySpawnCooldown = 250;
+}
+
+
+
+  if (ship) {
+  const lightOffset = new THREE.Vector3(0, 2, 5); // Ajuste de posição relativa
+  pointLight.position.copy(ship.position).add(lightOffset);
+}
   // Mover asteroides
   asteroids.forEach(asteroid => {
-    asteroid.position.z += 0.1;
-    if (asteroid.position.z > 10) asteroid.position.z = -30;
-  });
+  asteroid.position.z += 0.1;
+  if (asteroid.position.z > 10) asteroid.position.z = -30;
 
-  // Mover inimigos
-  enemyShips.forEach(enemy => {
-    enemy.position.z += 0.2;
-    if (enemy.position.z > 10) enemy.position.z = -30;
-  });
+  asteroid.rotation.x += 0.01;
+  asteroid.rotation.y += 0.01;
+});
+
+enemyShips.forEach(enemy => {
+  enemy.position.z += 0.2;
+  if (enemy.position.z > 10) enemy.position.z = -30;
+
+  enemy.rotation.y += 0.01;
+});
+
 
   // Atualizar tiros
   shots.forEach(shot => {
@@ -149,61 +251,119 @@ function animate() {
 
   // Exibir HUD
   displayHUD();
+
+  // Verifica se a vida chegou a zero e se o jogo ainda não terminou
+  if (health <= 0 && !isGameOver) {
+  isGameOver = true; // Marca o estado de fim de jogo para impedir novas ações
+
+  const gameOverDiv = document.getElementById("game-over"); // Obtém a div do ecrã de Game Over
+  const finalScore = document.getElementById("final-score"); // Obtém o elemento que irá mostrar a pontuação final
+
+  finalScore.innerText = `Pontuação final: ${points}`; // Atualiza o texto com a pontuação final do jogador
+  gameOverDiv.style.display = "block"; // Torna visível o ecrã de Game Over
+}
+
 }
 
 // Função para verificar colisões
 function checkCollisions() {
-  for (let i = 0; i < asteroids.length; i++) {
-    const asteroid = asteroids[i];
-    if (asteroid.position.distanceTo(ship.position) < 1) {
-      health -= 10; // Perde vida ao bater em um asteroide
-      scene.remove(asteroid);
-      asteroids.splice(i, 1); // Remove o asteroide do array
-      i--; // Corrige o índice após a remoção
-      // Tocar o som da explosão
-      const explosionSound = new Audio('./media/audio/explosion.mp3');
-      explosionSound.play();
-    }
-  }
 
-  for (let i = 0; i < enemyShips.length; i++) {
-    const enemy = enemyShips[i];
-    if (enemy.position.distanceTo(ship.position) < 1) {
-      health -= 20; // Perde vida ao bater em um inimigo
+// Criar duas caixas delimitadoras (bounding boxes) para deteção de colisões
+const box1 = new THREE.Box3(); // Caixa que será usada para objetos como asteroides ou naves inimigas
+const box2 = new THREE.Box3(); // Caixa que será usada para a nave do jogador
+
+  // Verificar colisão com asteroides
+for (let i = 0; i < asteroids.length; i++) {
+  const asteroid = asteroids[i];
+  box1.setFromObject(asteroid);
+  box2.setFromObject(ship);
+
+  if (box1.intersectsBox(box2)) {
+    health -= 5;
+    scene.remove(asteroid);
+    asteroids.splice(i, 1);
+    i--;
+
+    const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
+    explosionSound.play();
+  }
+}
+
+
+ // Verificar colisão com naves inimigas
+for (let i = 0; i < enemyShips.length; i++) {
+  const enemy = enemyShips[i];
+  box1.setFromObject(enemy);
+  box2.setFromObject(ship);
+
+  if (box1.intersectsBox(box2)) {
+    health -= 10;
+    scene.remove(enemy);
+    enemyShips.splice(i, 1);
+    i--;
+
+    const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
+    explosionSound.play();
+  }
+}
+
+  // Verificar colisão entre tiros e naves inimigas
+// Colisão entre tiros e inimigos/asteroides
+for (let i = 0; i < shots.length; i++) {
+  const shot = shots[i];
+  const shotBox = new THREE.Box3().setFromObject(shot);
+  let hit = false;
+
+  // Verificar colisão com naves inimigas
+  for (let j = 0; j < enemyShips.length; j++) {
+    const enemy = enemyShips[j];
+    const enemyBox = new THREE.Box3().setFromObject(enemy);
+
+    if (shotBox.intersectsBox(enemyBox)) {
+      points += 10;
+      scene.remove(shot);
       scene.remove(enemy);
-      enemyShips.splice(i, 1); // Remove o inimigo do array
-      i--; // Corrige o índice após a remoção
-      // Tocar o som da explosão
-      const explosionSound = new Audio('./media/audio/explosion.mp3');
+      shots.splice(i, 1);
+      enemyShips.splice(j, 1);
+      i--;
+      hit = true;
+
+      const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
       explosionSound.play();
+      break; // Não testar mais este tiro
     }
   }
 
-  for (let i = 0; i < shots.length; i++) {
-    const shot = shots[i];
-    for (let j = 0; j < enemyShips.length; j++) {
-      const enemy = enemyShips[j];
-      if (shot.position.distanceTo(enemy.position) < 1) {
-        points += 10; // Ganho pontos ao destruir inimigos
-        scene.remove(shot);
-        scene.remove(enemy);
-        shots.splice(i, 1); // Remove o tiro do array
-        enemyShips.splice(j, 1); // Remove o inimigo do array
-        i--; // Corrige o índice após a remoção
-        j--; // Corrige o índice após a remoção
-        // Tocar o som da explosão
-        const explosionSound = new Audio('./media/audio/explosion.mp3');
-        explosionSound.play();
-      }
+  // Verificar colisão com asteroides
+  for (let j = 0; j < asteroids.length; j++) {
+    const asteroid = asteroids[j];
+    const asteroidBox = new THREE.Box3().setFromObject(asteroid);
+
+    if (shotBox.intersectsBox(asteroidBox)) {
+      points += 5;
+      scene.remove(shot);
+      scene.remove(asteroid);
+      shots.splice(i, 1);
+      asteroids.splice(j, 1);
+      i--;
+
+      const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
+      explosionSound.play();
+      break;
     }
   }
 }
+
+}
+
 
 // Função para controlar os movimentos com o teclado
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
   if (e.code === 'Space') shoot(); // Disparar com a barra de espaço
+  if (e.key.toLowerCase() === 'c') toggleCamera(); // Alternar entre câmaras
 });
+
 
 window.addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
@@ -230,8 +390,23 @@ function displayHUD() {
   }
 }
 
+window.addEventListener('resize', () => {
+  const aspect = window.innerWidth / window.innerHeight;
+
+  // Atualiza câmara perspetiva
+  perspectiveCamera.aspect = aspect;
+  perspectiveCamera.updateProjectionMatrix();
+
+  // Atualiza câmara ortográfica
+  orthoCamera.left = (-frustumSize * aspect) / 2;
+  orthoCamera.right = (frustumSize * aspect) / 2;
+  orthoCamera.top = frustumSize / 2;
+  orthoCamera.bottom = -frustumSize / 2;
+  orthoCamera.updateProjectionMatrix();
+
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
 
 // Iniciar o jogo
-createAsteroids();
-createEnemyShips();
 animate();

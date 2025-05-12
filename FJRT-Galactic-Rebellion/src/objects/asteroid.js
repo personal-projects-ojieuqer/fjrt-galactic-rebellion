@@ -1,4 +1,5 @@
-import * as THREE from '../libs/three.module.js';
+import * as THREE from '../../libs/three.module.js';
+
 
 export class Asteroide {
   constructor(texturePath = './media/textures/asteroide.jpg') {
@@ -8,6 +9,7 @@ export class Asteroide {
   #createAsteroid(texturePath) {
     const loader = new THREE.TextureLoader();
     const texture = loader.load(texturePath);
+
 
     const radius = 0.8;
     const geometry = new THREE.SphereGeometry(radius, 48, 48);
@@ -27,8 +29,10 @@ export class Asteroide {
 
     const material = new THREE.MeshStandardMaterial({
       map: texture,
-      roughness: 1,
-      metalness: 0,
+      roughness: 0.4,
+      metalness: 0.3,
+      emissive: new THREE.Color(0x111111), // brilho sutil
+      emissiveIntensity: 0.3,
       flatShading: false
     });
 
