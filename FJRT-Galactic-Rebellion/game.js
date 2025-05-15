@@ -409,3 +409,4 @@ window.addEventListener('resize', () => {
 
 // Iniciar o jogo
 animate();
+
