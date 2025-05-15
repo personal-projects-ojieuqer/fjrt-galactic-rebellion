@@ -6,13 +6,8 @@ document.getElementById("freeMode").addEventListener("click", () => {
 
 document.getElementById("storyMode").addEventListener("click", () => {
   localStorage.setItem("gameMode", "story");
-  // Se quiseres implementar já o modo história:
-  // window.location.href = "game.html";
-  
-  // Se ainda estiver desativado:
-  alert("Modo história ainda não implementado");
+  window.location.href = "story-mode.html";
 });
-
 
 
 window.goBack = function () {

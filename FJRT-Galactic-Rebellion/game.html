@@ -15,5 +15,24 @@
       <div id="health-bar"></div>
     </div>
   </div>
+  <!-- Tela de Game Over -->
+<div id="game-over" style="
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 30px;
+  font-size: 24px;
+  display: none;
+  text-align: center;
+  border-radius: 12px;
+  z-index: 1000;
+">
+  <p>Game Over</p>
+  <p id="final-score">Pontuação final: 0</p>
+  <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; font-size: 18px;">Recomeçar</button>
+</div>
 </body>
 </html>

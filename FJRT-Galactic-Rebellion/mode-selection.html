@@ -2,20 +2,117 @@
 <html lang="pt">
 <head>
   <meta charset="UTF-8" />
-  <title>FJRT: Selecionar Modo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FJRT: Seleção de Modo</title>
 
-  <!-- Estilos -->
   <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Black Han Sans', sans-serif;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .blurred-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('media/textures/fundoo.jpg') no-repeat center center fixed;
+      background-size: cover;
+      filter: blur(6px);
+      z-index: -2;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: -1;
+    }
+
+    #mode-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    h1 {
+      font-size: 3rem;
+      color: #ffffff;
+      margin-bottom: 40px;
+      text-shadow: 0 0 15px #ffffff;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 60px;
+    }
+
+    .button-group button,
+    .back-button {
+      padding: 15px 40px;
+      font-size: 1.5rem;
+      background-color: transparent !important;
+      border: 2px solid white !important;
+      color: white !important;
+      border-radius: 20px !important;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .button-group button:hover,
+    .back-button:hover {
+      background-color: white !important;
+      color: black !important;
+      box-shadow: 0 0 10px white;
+    }
+
+    .back-button {
+      font-size: 1.1rem;
+      padding: 10px 30px;
+      opacity: 0.7;
+    }
+  </style>
 </head>
 <body>
-  <button id="backButton" onclick="goBack()">Back</button>
-  <h1 class="glow-title">Select GameMode</h1>
-  <div class="mode-buttons">
-    <button id="storyMode">History Mode</button>
-    <button id="freeMode">Free Mode</button>
+  <div class="blurred-bg"></div>
+  <div class="overlay"></div>
+
+  <div id="mode-menu">
+    <h1>Escolhe o Modo de Jogo</h1>
+
+    <div class="button-group">
+      <button id="freeMode">Modo Livre</button>
+      <button id="storyMode">Modo História</button>
+    </div>
+
+    <button class="back-button" onclick="window.location.href='index.html'">Voltar ao Menu</button>
   </div>
 
-  <script type="module" src="./modeSelect.js"></script>
+  <script>
+    document.getElementById("freeMode").addEventListener("click", () => {
+      localStorage.setItem("gameMode", "free");
+      window.location.href = "ship-selection.html";
+    });
+
+    document.getElementById("storyMode").addEventListener("click", () => {
+      localStorage.setItem("gameMode", "story");
+      window.location.href = "story-selection.html";
+    });
+  </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import * as THREE from './libs/three.module.js';
 import { loadAudio } from './src/core/loader.js';
 import { showMainMenu } from './src/scenes/mainMenu.js';
 
+
 export function createBackgroundVideo() {
   const video = document.createElement('video');
   video.id = 'bg-video';
@@ -84,3 +85,5 @@ function animate() {
   renderer.render(scene, camera);
 }
 animate();
+
+
