@@ -1,12 +1,14 @@
-import * as THREE from '../../libs/three.module.js'; // ✅ para ficheiros dentro de src/utils
-
+import * as THREE from '../../libs/three.module.js';
 
 let scene, camera, renderer;
-let scrollText, sound;
+let scrollText, texture, sound;
 let finishedCallback = null;
 
+const crawlDuration = 20;  // segundos
+let startTime = null;
+
 export function startCrawl(container, sharedListener, onFinish) {
-console.log("Crawl iniciado!");
+  console.log("Crawl iniciado!");
   finishedCallback = onFinish;
 
   scene = new THREE.Scene();
@@ -35,14 +37,14 @@ console.log("Crawl iniciado!");
 
   // Texto
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 3500;
+  canvas.width = 2500;
+  canvas.height = 6000;
   const ctx = canvas.getContext('2d');
   ctx.font = 'bold 100px Arial';
   ctx.fillStyle = 'yellow';
   ctx.textAlign = 'center';
 
-  const crawlText = `\n\n\n\n\n\n\n\n\n\n\n
+    const crawlText = `
    Episode IV
    \n\n 
    A NEW HOPE
@@ -75,12 +77,17 @@ freedom to the galaxy....`;
     ctx.fillText(line, canvas.width / 2, 100 + i * 80);
   });
 
-  const texture = new THREE.CanvasTexture(canvas);
+  texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.offset.y = 1;
+  texture.repeat.y = 1;
+
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
-  const geometry = new THREE.PlaneGeometry(250, 350); // ligeiramente menor
+  const geometry = new THREE.PlaneGeometry(250, 350);
   scrollText = new THREE.Mesh(geometry, material);
-  scrollText.position.set(0, -50, -130); // começa mais perto
-  scrollText.rotation.x = -1 // mais inclinado
+  scrollText.position.set(0, 0, -80);
+  scrollText.rotation.x = -0.9;
   scene.add(scrollText);
 
   // Som
@@ -90,8 +97,7 @@ freedom to the galaxy....`;
     sound.setBuffer(buffer);
     sound.setLoop(false);
     sound.setVolume(0.5);
-  
-    // Força reativação do AudioContext se necessário
+
     const context = THREE.AudioContext.getContext?.() || sound.context;
     const resumeContext = () => {
       if (context && context.state === 'suspended') {
@@ -99,8 +105,7 @@ freedom to the galaxy....`;
       }
       sound.play();
     };
-  
-    // Só começa após interação
+
     window.addEventListener('click', resumeContext, { once: true });
     window.addEventListener('keydown', resumeContext, { once: true });
   });
@@ -109,16 +114,23 @@ freedom to the galaxy....`;
   animate();
 }
 
-function animate() {
-  requestAnimationFrame(animate);
-  if (scrollText) {
-    scrollText.position.y += 0.2;
-    if (scrollText.position.y > 100) {
-      endCrawl();
-    }
+function animate(timestamp) {
+  if (!startTime) startTime = timestamp;
+
+  const elapsed = (timestamp - startTime) / 1000;
+  const progress = Math.min(elapsed / crawlDuration, 1);  // Clamp 0-1
+
+  texture.offset.y = 1 - progress;  // Scroll proporcional ao tempo
+
+  if (progress >= 1) {
+    endCrawl();
+    return;
   }
+
   renderer.render(scene, camera);
+  requestAnimationFrame(animate);
 }
+
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -127,12 +139,11 @@ function onResize() {
 }
 
 function endCrawl() {
-    renderer.dispose();
-    scene.clear();
-    renderer.domElement.remove();
-  
-    if (finishedCallback) {
-      finishedCallback(); // Inicia o jogo!
-    }
+  renderer.dispose();
+  scene.clear();
+  renderer.domElement.remove();
+
+  if (finishedCallback) {
+    finishedCallback();
   }
-  
+}

@@ -1,12 +1,14 @@
-import * as THREE from '../../libs/three.module.js'; // ✅ para ficheiros dentro de src/utils
-
+import * as THREE from '../../libs/three.module.js';
 
 let scene, camera, renderer;
-let scrollText, sound;
+let scrollText, texture, sound;
 let finishedCallback = null;
 
+const crawlDuration = 30;  // segundos
+let startTime = null;
+
 export function startCrawl(container, sharedListener, onFinish) {
-console.log("Crawl iniciado!");
+  console.log("Crawl iniciado!");
   finishedCallback = onFinish;
 
   scene = new THREE.Scene();
@@ -33,20 +35,42 @@ console.log("Crawl iniciado!");
   const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff });
   scene.add(new THREE.Points(starsGeometry, starsMaterial));
 
-  // Texto
-  const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 3500;
-  const ctx = canvas.getContext('2d');
-  ctx.font = 'bold 100px Arial';
-  ctx.fillStyle = 'yellow';
-  ctx.textAlign = 'center';
+  // Crawl Texts por nível
+  const crawlTexts = {
+    "1": `
+      Episode IV
+   \n\n
+   A NEW HOPE
+\n\n
+It is a period of civil war.
+Rebel spaceships, striking
+from a hidden base, have
+won their first victory
+against the evil Galactic
+Empire.
 
-  const crawlText = `\n\n\n\n\n\n\n\n\n\n\n
+During the battle, rebel
+spies managed to steal
+secret plans to the Empire's
+ultimate weapon, the
+DEATH STAR, an armored space
+station with enough
+power to destroy an entire
+planet.
+
+Pursued by the Empire's
+sinister agents, Princess
+Leia races home aboard her
+starship, custodian of the
+stolen plans that can save
+her people and restore
+freedom to the galaxy....`,
+
+    "2": `
    Episode V
    \n\n 
    THE EMPIRE STRIKES BACK
-
+    \n\n
 It is a dark time for the
 Rebellion. Although the Death
 Star has been destroyed,
@@ -66,18 +90,61 @@ The evil lord Darth Vader,
 obsessed with finding young
 Skywalker, has dispatched
 thousands of remote probes into
-the far reaches of space....`;
+the far reaches of space....`,
+
+    "3": `
+   Episode VI
+   \n\n 
+   RETURN OF THE JEDI
+   \n\n
+Luke Skywalker has returned to
+his home planet of Tatooine in
+an attempt to rescue his
+friend Han Solo from the
+clutches of the vile gangster
+Jabba the Hutt.
+
+Little does Luke know that the
+GALACTIC EMPIRE has secretly
+begun construction on a new
+armored space station even
+more powerful than the first
+dreaded Death Star.
+
+When completed, this ultimate
+weapon will spell certain doom
+for the small band of rebels
+struggling to restore freedom
+to the galaxy...`
+  };
+
+  const storyLevel = localStorage.getItem('storyLevel') || "1";
+  const crawlText = crawlTexts[storyLevel] || crawlTexts["1"];
+
+  // Texto no canvas
+  const canvas = document.createElement('canvas');
+  canvas.width = 2500;
+  canvas.height = 6000;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'bold 100px Arial';
+  ctx.fillStyle = 'yellow';
+  ctx.textAlign = 'center';
 
   crawlText.split('\n').forEach((line, i) => {
-    ctx.fillText(line, canvas.width / 2, 100 + i * 80);
+    ctx.fillText(line.trim(), canvas.width / 2, 100 + i * 80);
   });
 
-  const texture = new THREE.CanvasTexture(canvas);
+  texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.ClampToEdgeWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.offset.y = 1;  // começa no fim (fora do ecrã)
+  texture.repeat.y = 1;  // normal (não espelhar)
+
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
-  const geometry = new THREE.PlaneGeometry(250, 350); // ligeiramente menor
+  const geometry = new THREE.PlaneGeometry(250, 350);
   scrollText = new THREE.Mesh(geometry, material);
-  scrollText.position.set(0, -50, -130); // começa mais perto
-  scrollText.rotation.x = -1 // mais inclinado
+  scrollText.position.set(0, 0, -80);
+  scrollText.rotation.x = -0.9;
   scene.add(scrollText);
 
   // Som
@@ -87,8 +154,7 @@ the far reaches of space....`;
     sound.setBuffer(buffer);
     sound.setLoop(false);
     sound.setVolume(0.5);
-  
-    // Força reativação do AudioContext se necessário
+
     const context = THREE.AudioContext.getContext?.() || sound.context;
     const resumeContext = () => {
       if (context && context.state === 'suspended') {
@@ -96,25 +162,32 @@ the far reaches of space....`;
       }
       sound.play();
     };
-  
-    // Só começa após interação
+
     window.addEventListener('click', resumeContext, { once: true });
     window.addEventListener('keydown', resumeContext, { once: true });
   });
 
   window.addEventListener('resize', onResize);
-  animate();
+  requestAnimationFrame(animate);
 }
 
-function animate() {
-  requestAnimationFrame(animate);
-  if (scrollText) {
-    scrollText.position.y += 0.05;
-    if (scrollText.position.y > 100) {
-      endCrawl();
-    }
+const offsetStart = 0.85;  
+
+function animate(timestamp) {
+  if (!startTime) startTime = timestamp;
+
+  const elapsed = (timestamp - startTime) / 1000;
+  const progress = Math.min(elapsed / crawlDuration, 1);
+
+  texture.offset.y = offsetStart - progress * offsetStart;
+
+  if (progress >= 1) {
+    endCrawl();
+    return;
   }
+
   renderer.render(scene, camera);
+  requestAnimationFrame(animate);
 }
 
 function onResize() {
@@ -124,12 +197,11 @@ function onResize() {
 }
 
 function endCrawl() {
-    renderer.dispose();
-    scene.clear();
-    renderer.domElement.remove();
-  
-    if (finishedCallback) {
-      finishedCallback(); // Inicia o jogo!
-    }
+  renderer.dispose();
+  scene.clear();
+  renderer.domElement.remove();
+
+  if (finishedCallback) {
+    finishedCallback();
   }
-  
+}

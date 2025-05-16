@@ -114,7 +114,8 @@
     function startLevel(level) {
       localStorage.setItem("storyLevel", level);
       localStorage.setItem("gameMode", "story");
-      window.location.href = "game-story.html";
+      localStorage.setItem("storyModePart", "before");
+      window.location.href = "story-crawl.html";
     }
   </script>
 </body>
