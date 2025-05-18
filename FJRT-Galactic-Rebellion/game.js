@@ -42,6 +42,8 @@ orthoCamera.position.set(0, 0, 15);
 
 // Começar com perspetiva
 camera = perspectiveCamera;
+const cameraModeLabel = document.getElementById("cameraMode");
+
 
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -160,10 +162,13 @@ function moveShip() {
 function toggleCamera() {
   if (camera === perspectiveCamera) {
     camera = orthoCamera;
+    document.getElementById("cameraType").textContent = "Ortográfica";
   } else {
     camera = perspectiveCamera;
+    document.getElementById("cameraType").textContent = "Perspetiva";
   }
 }
+
 
 // Função para animar o jogo
 function animate() {
