@@ -3,13 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FJRT: Galatic Rebellion</title>
+  <title>FJRT: Galactic Rebellion</title>
 
-  <!-- Estilo e fonte -->
-  <link rel="stylesheet" href="style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <!-- Fonte sci-fi -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Orbitron', sans-serif;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.35); /* Suavemente escuro */
+      z-index: 1;
+    }
+
+    #menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 80px;
+      height: 100vh;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-container {
+      margin-bottom: 60px;
+      text-shadow: 0 0 12px #ffffff;
+    }
+
+    .logo-line {
+      font-size: 4rem;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px black;
+    }
+
+    .logo-sub {
+      font-size: 1.2rem;
+      margin-top: 10px;
+      opacity: 0.7;
+      text-shadow: 0 0 8px black;
+    }
+
+    /* Botão PLAY */
+    #startBtn {
+      width: 600px;
+      height: 60px;
+      font-size: 1.4rem;
+      margin-top: 100px;
+      margin-bottom: 20px;
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.6);
+    }
+
+    #startBtn:hover {
+      background-color: white;
+      color: black;
+      box-shadow: 0 0 15px white;
+    }
+
+    .menu-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      width: 600px;
+      margin-top: 10px;
+    }
+
+    .menu-buttons button {
+      flex: 1;
+      height: 55px;
+      font-size: 1.1rem;
+      padding: 0 15px;
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.5);
+    }
+
+    .menu-buttons button:hover {
+      background-color: white;
+      color: black;
+      box-shadow: 0 0 10px white;
+    }
+
+    #submenu {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    #submenu p {
+      max-width: 600px;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+
+      #loading-bar {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 6px;
+    width: 0;
+    background: #ffffff;
+    box-shadow: 0 0 10px white;
+    z-index: 3;
+    transition: width 1.5s ease;
+    border-radius: 3px;
+  }
+
+  .logo-line {
+    font-size: 4rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px white;
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { text-shadow: 0 0 10px white; }
+    50% { text-shadow: 0 0 25px #ffffff; }
+  }
+
+
+     /* ANIMAÇÕES DE ENTRADA */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
 </head>
 <body>
+
+  <!-- Escurecimento sobre o vídeo -->
+  <div class="overlay"></div>
+
+
   <!-- Menu Inicial -->
   <div id="menu">
     <div class="logo-container">
@@ -17,9 +188,10 @@
       <div class="logo-line bottom">REBELLION</div>
       <div class="logo-sub">POWERED BY FJRT</div>
     </div>
-    
+
+    <button id="startBtn">PLAY</button>
+
     <div class="menu-buttons">
-      <button id="startBtn">PLAY</button>
       <button id="instructionsBtn">INSTRUCTIONS</button>
       <button id="creditsBtn">CREDITS</button>
       <button id="exitBtn">EXIT</button>
@@ -31,8 +203,8 @@
     </div>
   </div>
 
-  <!-- Ligação ao ficheiro principal -->
+  <div id="loading-bar"></div>
+  <!-- Ligação ao JS -->
   <script type="module" src="./main.js"></script>
-  
 </body>
 </html>

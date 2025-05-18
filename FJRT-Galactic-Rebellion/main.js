@@ -74,7 +74,6 @@ window.addEventListener('click', () => {
   }
 });
 
-// Mostrar o menu depois do DOM carregar
 window.addEventListener('DOMContentLoaded', () => {
   showMainMenu();
 });
