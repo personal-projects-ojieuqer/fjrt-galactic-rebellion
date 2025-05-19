@@ -29,8 +29,8 @@
         const texturaCorpo = loaderCorpo.load('./media/textures/corpoNaveTextura.jpg');
         texturaCorpo.wrapS = THREE.RepeatWrapping;
         texturaCorpo.wrapT = THREE.RepeatWrapping;
-        texturaCorpo.repeat.set(4, 4); // ou ajusta para o cilindro
-        texturaCorpo.rotation = 0; // ou Math.PI/2 se quiser girar
+        texturaCorpo.repeat.set(4, 4); //ajusta para o cilindro
+        texturaCorpo.rotation = 0; // Math.PI/2 se quiser girar
         texturaCorpo.center.set(0.5, 0.5);
 
         const loaderEsfera = new THREE.TextureLoader();
@@ -78,7 +78,7 @@
           0.5,              // raio
           32, 32,
           0, Math.PI * 2,
-          Math.PI / 6, Math.PI * (2/3),      // corte em cima
+          Math.PI / 6, Math.PI * (2/3),   // corte em cima
           Math.PI / 6,Math.PI * (2 / 3)  //corte em baixo
         );
 
