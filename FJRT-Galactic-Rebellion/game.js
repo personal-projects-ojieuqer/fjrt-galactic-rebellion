@@ -1,4 +1,8 @@
 import * as THREE from './libs/three.module.js';
+
+import * as CANNON from './libs/cannon-es.js';
+import { PhysicsEngine } from './physics.js';
+
 import { GLTFLoader } from './libs/GLTFLoader.js';
 
 import { Asteroide } from './src/objects/asteroid.js';
@@ -17,6 +21,7 @@ let isGameOver = false;
 
 // Configuração inicial da cena
 const scene = new THREE.Scene();
+const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
 loader.load('./media/textures/space.jpg', function (texture) {
   scene.background = texture;
@@ -183,90 +188,92 @@ function animate() {
   moveShip();
 
   // Spawn de asteroides
-asteroidSpawnCooldown--;
-if (asteroidSpawnCooldown <= 0 && asteroids.length < 10) {
-  let x, y;
-  do {
-    x = Math.random() * 10 - 5;
-    y = Math.random() * 10 - 5;
-  } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);  // distância mínima
+  asteroidSpawnCooldown--;
+  if (asteroidSpawnCooldown <= 0 && asteroids.length < 10) {
+    let x, y;
+    do {
+      x = Math.random() * 10 - 5;
+      y = Math.random() * 10 - 5;
+    } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);  // distância mínima
 
-  const asteroidObj = new Asteroide();
-  const asteroid = asteroidObj.getMesh();
-  asteroid.position.set(x, y, -15);
+    const asteroidObj = new Asteroide();
+    const asteroid = asteroidObj.getMesh();
+    asteroid.position.set(x, y, -15);
 
-  scene.add(asteroid);
-  asteroids.push(asteroid);
-  asteroidSpawnCooldown = 150;  // intervalo normal após o primeiro
-}
-
-
-// Spawn de naves inimigas
-enemySpawnCooldown--;
-if (enemySpawnCooldown <= 0 && enemyShips.length < 5) {
-  let x, y;
-  do {
-    x = Math.random() * 10 - 5;
-    y = Math.random() * 10 - 5;
-  } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);
-
-  const enemyObj = new EnemyShip();
-  const enemy = enemyObj.getMesh();
-  enemy.position.set(x, y, -15);
-
-  scene.add(enemy);
-  enemyShips.push(enemy);
-  enemySpawnCooldown = 250;
-}
+    scene.add(asteroid);
+    asteroids.push(asteroid);
+    asteroidSpawnCooldown = 150;  // intervalo normal após o primeiro
+  }
 
 
+  // Spawn de naves inimigas
+  enemySpawnCooldown--;
+  if (enemySpawnCooldown <= 0 && enemyShips.length < 5) {
+    let x, y;
+    do {
+      x = Math.random() * 10 - 5;
+      y = Math.random() * 10 - 5;
+    } while (Math.abs(x - ship.position.x) < 2 && Math.abs(y - ship.position.y) < 2);
 
-  if (ship) {
-  const lightOffset = new THREE.Vector3(0, 2, 5); // Ajuste de posição relativa
-  pointLight.position.copy(ship.position).add(lightOffset);
-}
-  // Mover asteroides
-  asteroids.forEach(asteroid => {
-  asteroid.position.z += 0.1;
-  if (asteroid.position.z > 10) asteroid.position.z = -30;
+    const enemyObj = new EnemyShip();
+    const enemy = enemyObj.getMesh();
+    enemy.position.set(x, y, -15);
 
-  asteroid.rotation.x += 0.01;
-  asteroid.rotation.y += 0.01;
-});
-
-enemyShips.forEach(enemy => {
-  enemy.position.z += 0.2;
-  if (enemy.position.z > 10) enemy.position.z = -30;
-
-  enemy.rotation.y += 0.01;
-});
+    scene.add(enemy);
+    enemyShips.push(enemy);
+    enemySpawnCooldown = 250;
+  }
 
 
-  // Atualizar tiros
-  shots.forEach(shot => {
-    shot.position.z -= 0.3;
-    if (shot.position.z < -30) scene.remove(shot);
+
+    if (ship) {
+    const lightOffset = new THREE.Vector3(0, 2, 5); // Ajuste de posição relativa
+    pointLight.position.copy(ship.position).add(lightOffset);
+  }
+    // Mover asteroides
+    asteroids.forEach(asteroid => {
+    asteroid.position.z += 0.1;
+    if (asteroid.position.z > 10) asteroid.position.z = -30;
+
+    asteroid.rotation.x += 0.01;
+    asteroid.rotation.y += 0.01;
   });
 
-  // Verificar colisões
-  checkCollisions();
+  enemyShips.forEach(enemy => {
+    enemy.position.z += 0.2;
+    if (enemy.position.z > 10) enemy.position.z = -30;
 
-  // Renderizar cena
-  renderer.render(scene, camera);
+    enemy.rotation.y += 0.01;
+  });
 
-  // Exibir HUD
-  displayHUD();
 
-  // Verifica se a vida chegou a zero e se o jogo ainda não terminou
-  if (health <= 0 && !isGameOver) {
-  isGameOver = true; // Marca o estado de fim de jogo para impedir novas ações
+    // Atualizar tiros
+    shots.forEach(shot => {
+      shot.position.z -= 0.3;
+      if (shot.position.z < -30) scene.remove(shot);
+    });
 
-  const gameOverDiv = document.getElementById("game-over"); // Obtém a div do ecrã de Game Over
-  const finalScore = document.getElementById("final-score"); // Obtém o elemento que irá mostrar a pontuação final
+    // Verificar colisões
+    checkCollisions();
 
-  finalScore.innerText = `Pontuação final: ${points}`; // Atualiza o texto com a pontuação final do jogador
-  gameOverDiv.style.display = "block"; // Torna visível o ecrã de Game Over
-}
+    // Renderizar cena
+    renderer.render(scene, camera);
+
+    // Exibir HUD
+    displayHUD();
+
+    // Verifica se a vida chegou a zero e se o jogo ainda não terminou
+    if (health <= 0 && !isGameOver) {
+    isGameOver = true; // Marca o estado de fim de jogo para impedir novas ações
+
+    const gameOverDiv = document.getElementById("game-over"); // Obtém a div do ecrã de Game Over
+    const finalScore = document.getElementById("final-score"); // Obtém o elemento que irá mostrar a pontuação final
+
+    finalScore.innerText = `Pontuação final: ${points}`; // Atualiza o texto com a pontuação final do jogador
+    gameOverDiv.style.display = "block"; // Torna visível o ecrã de Game Over
+  }
+
+  physicsEngine.update();
 
 }
 
@@ -285,6 +292,9 @@ for (let i = 0; i < asteroids.length; i++) {
 
   if (box1.intersectsBox(box2)) {
     health -= 5;
+
+    physicsEngine.explode(asteroid.position.clone());
+
     scene.remove(asteroid);
     asteroids.splice(i, 1);
     i--;
@@ -303,6 +313,9 @@ for (let i = 0; i < enemyShips.length; i++) {
 
   if (box1.intersectsBox(box2)) {
     health -= 10;
+
+    physicsEngine.explode(enemy.position.clone());
+
     scene.remove(enemy);
     enemyShips.splice(i, 1);
     i--;
@@ -326,6 +339,9 @@ for (let i = 0; i < shots.length; i++) {
 
     if (shotBox.intersectsBox(enemyBox)) {
       points += 10;
+
+      physicsEngine.explode(enemy.position.clone());
+
       scene.remove(shot);
       scene.remove(enemy);
       shots.splice(i, 1);
@@ -346,6 +362,9 @@ for (let i = 0; i < shots.length; i++) {
 
     if (shotBox.intersectsBox(asteroidBox)) {
       points += 5;
+
+      physicsEngine.explode(asteroid.position.clone());
+
       scene.remove(shot);
       scene.remove(asteroid);
       shots.splice(i, 1);
