@@ -5,6 +5,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
 import { Asteroide } from './src/objects/asteroid.js';
 import { EnemyShip } from './src/objects/enemyShip.js';
 
+import { Explosion } from './src/objects/explosion.js';
+
 let ship, asteroids = [], enemyShips = [], shots = [], enemyShots = [];
 let points = 0, health = 100, timeSurvived = 0;
 let combo = 1;
@@ -22,6 +24,7 @@ let isGameOver = false;
 let lastShotTime = 0;
 const shotCooldown = 150;
 const collisionDistanceZ = 2.5;
+let explosions = [];
 
 const scene = new THREE.Scene();
 
@@ -55,7 +58,7 @@ const loader = new THREE.TextureLoader();
 loader.load('./media/textures/space.jpg', texture => scene.background = texture);
 
 const aspect = window.innerWidth / window.innerHeight;
-const frustumSize = 20;
+const frustumSize = 30;
 
 const perspectiveCamera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
 perspectiveCamera.position.set(0, 0, 15);
@@ -223,6 +226,7 @@ let isTransitioningCamera = false;
 function toggleCamera() {
   if (isTransitioningCamera) return;
   isTransitioningCamera = true;
+
   const overlay = document.createElement('div');
   overlay.style.position = 'fixed';
   overlay.style.top = 0;
@@ -234,16 +238,25 @@ function toggleCamera() {
   overlay.style.transition = 'opacity 0.3s';
   overlay.style.zIndex = 9999;
   document.body.appendChild(overlay);
+
   requestAnimationFrame(() => overlay.style.opacity = 0.7);
+
   setTimeout(() => {
+    // Alterna entre câmaras
     camera = (camera === perspectiveCamera) ? orthoCamera : perspectiveCamera;
+
+    // Atualiza o texto no HUD após trocar
+    const camLabel = document.getElementById("cameraType");
+    if (camLabel) {
+      camLabel.textContent = (camera === perspectiveCamera) ? "Perspetiva" : "Ortográfica";
+    }
+
     overlay.style.opacity = 0;
     setTimeout(() => {
       document.body.removeChild(overlay);
       isTransitioningCamera = false;
     }, 300);
   }, 300);
-  camera = (camera === perspectiveCamera) ? orthoCamera : perspectiveCamera;
 }
 
 function animate() {
@@ -337,6 +350,15 @@ function animate() {
 
   applyAimAssist();
   checkCollisions();
+
+  const delta = 0.016; // Assumindo ~60 FPS
+  explosions.forEach((explosion, index) => {
+  explosion.update(delta);
+  if (explosion.particles.length === 0) {
+    explosions.splice(index, 1);
+  }
+});
+
   // renderer update
   renderer.autoClear = false;
   renderer.clear();
@@ -389,6 +411,8 @@ function checkCollisions() {
       combo = 1;
       health -= 4;
       flashShip();
+      const explosion = new Explosion(enemy.position.clone(), scene);
+      explosions.push(explosion);
       scene.remove(asteroid);
       asteroids.splice(i, 1);
       const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
@@ -414,6 +438,8 @@ function checkCollisions() {
     if (box1.intersectsBox(box2)) {
       health -= 6;
       flashShip();
+      const explosion = new Explosion(enemy.position.clone(), scene);
+      explosions.push(explosion);
       scene.remove(enemy);
       enemyShips.splice(i, 1);
       new Audio('./media/audio/explosion-312361.mp3').play();
@@ -429,6 +455,8 @@ function checkCollisions() {
     if (shotBox.intersectsBox(shipBox)) {
       health -= 4;
       flashShip();
+      const explosion = new Explosion(ship.position.clone(), scene); 
+      explosions.push(explosion);
       scene.remove(shot);
       enemyShots.splice(i, 1);
       new Audio('./media/audio/explosion-312361.mp3').play();
@@ -447,6 +475,8 @@ function checkCollisions() {
         combo++;
         lastHitTime = Date.now();
         points += 50 * combo;
+        const explosion = new Explosion(enemy.position.clone(), scene); 
+        explosions.push(explosion);
         scene.remove(shot);
         scene.remove(enemy);
         shots.splice(i, 1);
@@ -462,6 +492,8 @@ function checkCollisions() {
         lastHitTime = Date.now();
         points += 30 * combo;
         scene.remove(shot);
+        const explosion = new Explosion(asteroid.position.clone(), scene);
+        explosions.push(explosion);
         scene.remove(asteroid);
         shots.splice(i, 1);
         asteroids.splice(j, 1);
@@ -511,6 +543,7 @@ function displayHUD() {
 
 window.addEventListener('resize', () => {
   const aspect = window.innerWidth / window.innerHeight;
+
   perspectiveCamera.aspect = aspect;
   perspectiveCamera.updateProjectionMatrix();
 
