@@ -5,6 +5,8 @@ import { GLTFLoader } from './libs/GLTFLoader.js';
 import { Asteroide } from './src/objects/asteroid.js';
 import { EnemyShip } from './src/objects/enemyShip.js';
 
+import { PhysicsEngine } from './physics.js';
+
 import { Explosion } from './src/objects/explosion.js';
 
 let ship, asteroids = [], enemyShips = [], shots = [], enemyShots = [];
@@ -27,6 +29,8 @@ const collisionDistanceZ = 2.5;
 let explosions = [];
 
 const scene = new THREE.Scene();
+const physicsEngine = new PhysicsEngine(scene);
+
 
 // Indicador visual de turbo
 const turboIcon = new THREE.Mesh(
@@ -370,6 +374,9 @@ function animate() {
     document.getElementById("final-score").innerText = `Pontuação final: ${points}`;
     document.getElementById("game-over").style.display = "block";
   }
+
+  physicsEngine.update();
+
 }
 
 function applyAimAssist() {
@@ -410,6 +417,9 @@ function checkCollisions() {
     if (box1.intersectsBox(box2)) {
       combo = 1;
       health -= 4;
+
+      physicsEngine.explode(enemy.position.clone());
+
       flashShip();
       const explosion = new Explosion(enemy.position.clone(), scene);
       explosions.push(explosion);
@@ -437,6 +447,7 @@ function checkCollisions() {
     box2.setFromObject(ship);
     if (box1.intersectsBox(box2)) {
       health -= 6;
+      physicsEngine.explode(enemy.position.clone());
       flashShip();
       const explosion = new Explosion(enemy.position.clone(), scene);
       explosions.push(explosion);
@@ -454,6 +465,7 @@ function checkCollisions() {
     const shipBox = new THREE.Box3().setFromObject(ship);
     if (shotBox.intersectsBox(shipBox)) {
       health -= 4;
+      physicsEngine.explode(ship.position.clone());
       flashShip();
       const explosion = new Explosion(ship.position.clone(), scene); 
       explosions.push(explosion);
@@ -475,6 +487,7 @@ function checkCollisions() {
         combo++;
         lastHitTime = Date.now();
         points += 50 * combo;
+        physicsEngine.explode(enemy.position.clone());
         const explosion = new Explosion(enemy.position.clone(), scene); 
         explosions.push(explosion);
         scene.remove(shot);
@@ -492,6 +505,7 @@ function checkCollisions() {
         lastHitTime = Date.now();
         points += 30 * combo;
         scene.remove(shot);
+        physicsEngine.explode(asteroid.position.clone());
         const explosion = new Explosion(asteroid.position.clone(), scene);
         explosions.push(explosion);
         scene.remove(asteroid);
