@@ -1,8 +1,6 @@
-// game.js 
-
 import * as THREE from './libs/three.module.js';
 import { GLTFLoader } from './libs/GLTFLoader.js';
-import { preloadAsteroid, preloadEnemyShip} from './src/logic/preload.js';
+import { preloadAsteroid, preloadEnemyShip } from './src/logic/preload.js';
 import { spawnAsteroid, spawnEnemy } from './src/logic/spawn.js';
 import { shoot, shootSide, shootEnemy } from './src/logic/shooting.js';
 import { applyAimAssist } from './src/logic/aimAssist.js';
@@ -22,6 +20,9 @@ let keys = {};
 let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 0;
 const lastShotTimeRef = { value: 0 };
 
+let isFirstPerson = false;
+let cameraOffsetByShip = { y: 2.2, z: 7 };
+
 const scene = new THREE.Scene();
 const loader = new THREE.TextureLoader();
 loader.load('./media/textures/space.jpg', texture => scene.background = texture);
@@ -29,8 +30,11 @@ loader.load('./media/textures/space.jpg', texture => scene.background = texture)
 const aspect = window.innerWidth / window.innerHeight;
 const frustumSize = 30;
 
-const perspectiveCamera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+const perspectiveCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
 perspectiveCamera.position.set(0, 0, 15);
+
+const thirdPersonCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
+thirdPersonCamera.position.set(0, 0, 15);
 
 const orthoCamera = new THREE.OrthographicCamera(
   (-frustumSize * aspect) / 2,
@@ -42,7 +46,6 @@ const orthoCamera = new THREE.OrthographicCamera(
 );
 orthoCamera.position.set(0, 0, 15);
 
-let camera = perspectiveCamera;
 let usingPerspective = true;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -72,7 +75,15 @@ function loadShip(shipName) {
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
   });
+
+  // Offset por nave
+  if (shipName === 'falcon') {
+    cameraOffsetByShip = { y: 1.8, z: 4.5 };
+  } else {
+    cameraOffsetByShip = { y: 2.2, z: 7 };
+  }
 }
+
 
 const selectedShip = localStorage.getItem("selectedShip");
 if (selectedShip) loadShip(selectedShip);
@@ -95,14 +106,13 @@ function animate() {
     const gameOverPanel = document.getElementById("game-over");
     const finalScoreLabel = document.getElementById("final-score");
 
-  if (gameOverPanel && finalScoreLabel) {
+    if (gameOverPanel && finalScoreLabel) {
       finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
       gameOverPanel.style.display = "block";
     }
   }
 
   if (getIsGameOver()) return;
-   
 
   updateTime();
   moveShip(ship, keys, 0.25);
@@ -112,14 +122,14 @@ function animate() {
   enemyShootCooldown--;
 
   if (asteroidSpawnCooldown <= 0 && asteroids.length < 10) {
-  spawnAsteroid(asteroids, scene); 
-  asteroidSpawnCooldown = 150;
-}
+    spawnAsteroid(asteroids, scene);
+    asteroidSpawnCooldown = 150;
+  }
 
-if (enemySpawnCooldown <= 0 && enemyShips.length < 6) {
-  spawnEnemy(enemyShips, scene); 
-  enemySpawnCooldown = 180;
-}
+  if (enemySpawnCooldown <= 0 && enemyShips.length < 6) {
+    spawnEnemy(enemyShips, scene);
+    enemySpawnCooldown = 180;
+  }
 
   if (enemyShootCooldown <= 0) {
     enemyShips.forEach(enemy => shootEnemy(enemy, enemyShots, scene));
@@ -176,23 +186,51 @@ if (enemySpawnCooldown <= 0 && enemyShips.length < 6) {
   });
 
   updateHUD();
-  
   if (ship && reticle) {
     updateReticlePosition(reticle, ship);
   }
-  renderer.render(scene, camera);
+
+  let activeCamera;
+
+  if (isFirstPerson && ship) {
+    const shipWorldPos = new THREE.Vector3();
+    ship.getWorldPosition(shipWorldPos);
+
+    const shipDirection = new THREE.Vector3();
+    ship.getWorldDirection(shipDirection);
+
+    const cameraPos = shipWorldPos.clone().add(
+      shipDirection.clone().multiplyScalar(-cameraOffsetByShip.z)
+    );
+    cameraPos.y += cameraOffsetByShip.y;
+
+    perspectiveCamera.position.copy(cameraPos);
+    perspectiveCamera.lookAt(shipWorldPos.clone().add(shipDirection.multiplyScalar(20)));
+
+    activeCamera = perspectiveCamera;
+  } else {
+    activeCamera = usingPerspective ? thirdPersonCamera : orthoCamera;
+  }
+
+  renderer.render(scene, activeCamera);
 }
 
 window.addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === 'g') {
+    isFirstPerson = !isFirstPerson;
+  }
+
   if (e.key.toLowerCase() === 'c') {
     usingPerspective = !usingPerspective;
-    camera = usingPerspective ? perspectiveCamera : orthoCamera;
   }
-   const cameraLabel = document.getElementById("cameraType");
+
+  const cameraLabel = document.getElementById("cameraType");
   if (cameraLabel) {
     cameraLabel.textContent = usingPerspective ? "Perspetiva" : "Ortográfica";
   }
+
   if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);
   if (e.key.toLowerCase() === 'shift') setTurboMode(true);
   if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
@@ -206,7 +244,9 @@ window.addEventListener('keyup', e => {
 window.addEventListener('resize', () => {
   const aspect = window.innerWidth / window.innerHeight;
   perspectiveCamera.aspect = aspect;
+  thirdPersonCamera.aspect = aspect;
   perspectiveCamera.updateProjectionMatrix();
+  thirdPersonCamera.updateProjectionMatrix();
 
   orthoCamera.left = (-frustumSize * aspect) / 2;
   orthoCamera.right = (frustumSize * aspect) / 2;
@@ -220,4 +260,3 @@ window.addEventListener('resize', () => {
 preloadAsteroid();
 preloadEnemyShip();
 animate();
-
