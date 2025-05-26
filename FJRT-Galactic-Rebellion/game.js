@@ -13,6 +13,7 @@ import {
   setIsGameOver, setTurboMode, getPoints
 } from './src/core/gameState.js';
 import { createReticle, updateReticlePosition } from './src/render/reticle.js';
+import { PhysicsEngine } from './src/logic/physics.js';
 
 let ship;
 let asteroids = [], enemyShips = [], shots = [], enemyShots = [], explosions = [];
@@ -25,6 +26,7 @@ let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
 const scene = new THREE.Scene();
+const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
 loader.load('./media/textures/space.jpg', texture => scene.background = texture);
 
@@ -140,6 +142,7 @@ function animate() {
     enemyShots,
     scene,
     explosions,
+    physicsEngine,
     onDamage: damage,
     onScore: (type) => {
       incrementCombo();
@@ -207,6 +210,8 @@ function animate() {
   }
 
   renderer.render(scene, activeCamera);
+
+  physicsEngine.update();
 }
 
 window.addEventListener('keydown', e => {
