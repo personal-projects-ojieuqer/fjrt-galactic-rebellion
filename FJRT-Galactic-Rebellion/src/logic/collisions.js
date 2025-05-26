@@ -9,6 +9,9 @@ import {
   setLastHitTime,
 } from '../core/gameState.js';
 
+
+import { PhysicsEngine } from './physics.js';
+
 export function playExplosionSound() {
   const explosionSound = new Audio('./media/audio/explosion-312361.mp3');
   explosionSound.volume = 0.4;
@@ -22,7 +25,8 @@ export function checkCollisions({
   shots,
   enemyShots,
   scene,
-  explosions
+  explosions,
+  physicsEngine
 }) {
   if (!ship) return;
 
@@ -37,6 +41,7 @@ const shipBox = new THREE.Box3().setFromObject(ship);
     const asteroidBox = new THREE.Box3().setFromObject(asteroid);
     if (asteroidBox.intersectsBox(shipBox)) {
       damage(4);
+      physicsEngine.explode(asteroid.position.clone());
       explosions.push(new Explosion(asteroid.position.clone(), scene));
       scene.remove(asteroid);
       asteroids.splice(i, 1);
@@ -50,6 +55,7 @@ const shipBox = new THREE.Box3().setFromObject(ship);
     const enemyBox = new THREE.Box3().setFromObject(enemy);
     if (enemyBox.intersectsBox(shipBox)) {
       damage(6);
+      physicsEngine.explode(enemy.position.clone());
       explosions.push(new Explosion(enemy.position.clone(), scene));
       scene.remove(enemy);
       enemyShips.splice(i, 1);
@@ -87,6 +93,7 @@ const shipBox = new THREE.Box3().setFromObject(ship);
         setLastHitTime(Date.now());
         addPoints(50 * getCombo());
 
+        physicsEngine.explode(enemy.position.clone());
         explosions.push(new Explosion(enemy.position.clone(), scene));
         scene.remove(shot);
         scene.remove(enemy);
@@ -102,7 +109,7 @@ const shipBox = new THREE.Box3().setFromObject(ship);
         incrementCombo();
         setLastHitTime(Date.now());
         addPoints(30 * getCombo());
-
+        physicsEngine.explode(asteroid.position.clone());
         explosions.push(new Explosion(asteroid.position.clone(), scene));
         scene.remove(shot);
         scene.remove(asteroid);
