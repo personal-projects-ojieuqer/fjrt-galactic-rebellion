@@ -69,17 +69,19 @@ function loadShip(shipName) {
   loader.load(modelPath, gltf => {
     if (ship) scene.remove(ship);
     ship = gltf.scene;
-    ship.scale.set(0.1, 0.1, 0.1);
+    if (shipName === 'xwing') {
+      ship.scale.set(0.1, 0.1, 0.1);          
+      cameraOffsetByShip = { y: 2.8, z: 6.2 };
+    } else if (shipName === 'starfighter') {
+      ship.scale.set(0.01, 0.01, 0.01);        
+      cameraOffsetByShip = { y: 3.2, z: 8.0 };
+    }
+
     ship.position.set(0, 0, 0);
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
   });
 
-  if (shipName === 'falcon') {
-    cameraOffsetByShip = { y: 1.8, z: 4.5 };
-  } else {
-    cameraOffsetByShip = { y: 2.8, z: 6.2 };
-  }
 }
 
 const selectedShip = localStorage.getItem("selectedShip");
