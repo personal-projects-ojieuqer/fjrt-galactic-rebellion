@@ -30,10 +30,22 @@ export function checkCollisions({
 }) {
   if (!ship) return;
 
+let shipBox;
+if (ship.name.toLowerCase().includes('falcon')) {
+  // Força atualização do modelo antes de calcular a caixa
+  ship.updateMatrixWorld(true);
 
-// ✅ Correto: usa bounding box real do modelo 3D
-const shipBox = new THREE.Box3().setFromObject(ship);
+  // Corrige centro e tamanho da bounding box
+  const center = ship.position.clone();
+  center.z -= 1.8; // recuo maior da frente da nave
 
+  // Caixa menor e mais curta
+  const size = new THREE.Vector3(0.9, 0.5, 1.4);
+  shipBox = new THREE.Box3().setFromCenterAndSize(center, size);
+} else {
+  ship.updateMatrixWorld(true);
+  shipBox = new THREE.Box3().setFromObject(ship);
+}
 
 
   // Colisão: nave com asteroides
