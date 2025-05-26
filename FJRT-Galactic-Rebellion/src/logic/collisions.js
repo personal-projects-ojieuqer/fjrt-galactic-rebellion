@@ -26,7 +26,11 @@ export function checkCollisions({
 }) {
   if (!ship) return;
 
-  const shipBox = new THREE.Box3().setFromObject(ship);
+
+// ✅ Correto: usa bounding box real do modelo 3D
+const shipBox = new THREE.Box3().setFromObject(ship);
+
+
 
   // Colisão: nave com asteroides
   asteroids.forEach((asteroid, i) => {
