@@ -97,6 +97,39 @@
           isAnimating = false;
           if (currentIndex >= totalImages) {
             console.log("Fim das imagens AFTER.");
+
+  const wrapper = document.querySelector('.story-wrapper');
+  const btnContainer = document.createElement('div');
+  btnContainer.style = `
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    z-index: 1000;
+  `;
+
+  const btnNext = document.createElement('button');
+  btnNext.textContent = "Avançar para o próximo capítulo";
+  btnNext.style = "padding: 10px 20px; font-size: 16px;";
+  btnNext.onclick = () => {
+    const nextLevel = (parseInt(level) + 1).toString();
+    localStorage.setItem('storyLevel', nextLevel);
+    window.location.href = 'story-crawl.html';
+  };
+
+  const btnMenu = document.createElement('button');
+  btnMenu.textContent = "Retornar ao menu de história";
+  btnMenu.style = "padding: 10px 20px; font-size: 16px;";
+  btnMenu.onclick = () => {
+    window.location.href = 'story-selection.html';
+  };
+
+  btnContainer.appendChild(btnNext);
+  btnContainer.appendChild(btnMenu);
+  wrapper.appendChild(btnContainer);
+  return;
           }
         }, 600);
       }, 600);

@@ -108,16 +108,17 @@ function updateTime() {
 }
 
 function showVictoryMessage() {
+   setIsGameOver(true);
+   
   const victoryBox = document.createElement('div');
   victoryBox.innerHTML = `
     <h1>Vitória!</h1>
     <p>Você destruiu ${requiredKills} naves inimigas!</p>
     <div style="margin-top: 20px;">
-      <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
-      <button id="btn-menu" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Voltar ao Menu de História</button>
-      <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
-    </div>
-  `;
+    <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
+    <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
+  </div>
+`;
   victoryBox.style = `
     position: fixed;
     top: 50%;
@@ -135,11 +136,9 @@ function showVictoryMessage() {
 
   // Eventos dos botões
 document.getElementById('btn-next').onclick = () => {
-  localStorage.setItem('storyLevel', '2');
-  window.location.href = 'story-crawl.html';
+  localStorage.setItem('storyLevel', '1'); // nível atual
+  window.location.href = 'story-after.html';
 };
-
-  document.getElementById('btn-menu').onclick = () => window.location.href = 'mode-selection.html';
   document.getElementById('btn-restart').onclick = () => window.location.reload();
 }
 

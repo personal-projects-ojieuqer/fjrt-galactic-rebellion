@@ -25,6 +25,10 @@ let isFirstPerson = false;
 let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
+const requiredPoints = 10000;
+let hasWon = false;
+
+
 const scene = new THREE.Scene();
 const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
@@ -63,6 +67,14 @@ const pointLight = new THREE.PointLight(0xffffff, 1.2);
 pointLight.position.set(0, 2, 15);
 scene.add(pointLight);
 
+function updateProgressBar() {
+  const progress = Math.min(100, (getPoints() / 10000) * 100);
+  const bar = document.getElementById('progress-bar');
+  if (bar) bar.style.width = `${progress}%`;
+}
+
+
+
 function loadShip() {
   const loader = new GLTFLoader();
   const modelPath = './media/models/x-wing.glb';
@@ -88,6 +100,41 @@ function updateTime() {
   }
   incrementGameTime();
 }
+
+function showVictoryMessage() {
+  isPaused = true;
+  const victoryBox = document.createElement('div');
+  victoryBox.innerHTML = `
+    <h1>Vitória!</h1>
+    <p>Você alcançou ${requiredPoints} pontos!</p>
+    <div style="margin-top: 20px;">
+    <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
+    <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
+  </div>
+`;
+  victoryBox.style = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 30px;
+    font-size: 24px;
+    border-radius: 12px;
+    z-index: 1000;
+    text-align: center;
+  `;
+  document.body.appendChild(victoryBox);
+
+  // Atualiza storyLevel para 2 e vai para imagens AFTER do nível 2
+  document.getElementById('btn-next').onclick = () => {
+    localStorage.setItem('storyLevel', '2');
+    window.location.href = 'story-after.html';
+  };
+  document.getElementById('btn-restart').onclick = () => window.location.reload();
+}
+
 
 function animate() {
   requestAnimationFrame(animate);
@@ -180,6 +227,18 @@ function animate() {
   });
 
   updateHUD();
+
+  updateProgressBar();
+
+if (!hasWon && getPoints() >= requiredPoints) {
+  hasWon = true;
+  setIsGameOver(true);
+  showVictoryMessage();
+  return;
+}
+
+
+
   if (ship && reticle) {
     updateReticlePosition(reticle, ship);
   }
