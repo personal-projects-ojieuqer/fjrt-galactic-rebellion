@@ -13,6 +13,7 @@ import {
   setIsGameOver, setTurboMode, getPoints
 } from './src/core/gameState.js';
 import { createReticle, updateReticlePosition } from './src/render/reticle.js';
+import { PhysicsEngine } from './src/logic/physics.js';
 
 let ship;
 let asteroids = [], enemyShips = [], shots = [], enemyShots = [], explosions = [];
@@ -21,9 +22,11 @@ let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 
 const lastShotTimeRef = { value: 0 };
 
 let isFirstPerson = false;
+let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
 const scene = new THREE.Scene();
+const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
 loader.load('./media/textures/space.jpg', texture => scene.background = texture);
 
@@ -31,11 +34,7 @@ const aspect = window.innerWidth / window.innerHeight;
 const frustumSize = 30;
 
 const perspectiveCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
-perspectiveCamera.position.set(0, 0, 15);
-
 const thirdPersonCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
-thirdPersonCamera.position.set(0, 0, 15);
-
 const orthoCamera = new THREE.OrthographicCamera(
   (-frustumSize * aspect) / 2,
   (frustumSize * aspect) / 2,
@@ -44,9 +43,9 @@ const orthoCamera = new THREE.OrthographicCamera(
   0.1,
   1000
 );
+perspectiveCamera.position.set(0, 0, 15);
+thirdPersonCamera.position.set(0, 0, 15);
 orthoCamera.position.set(0, 0, 15);
-
-let usingPerspective = true;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -70,20 +69,20 @@ function loadShip(shipName) {
   loader.load(modelPath, gltf => {
     if (ship) scene.remove(ship);
     ship = gltf.scene;
-    ship.scale.set(0.1, 0.1, 0.1);
+    if (shipName === 'xwing') {
+      ship.scale.set(0.1, 0.1, 0.1);          
+      cameraOffsetByShip = { y: 2.8, z: 6.2 };
+    } else if (shipName === 'starfighter') {
+      ship.scale.set(0.01, 0.01, 0.01);        
+      cameraOffsetByShip = { y: 3.2, z: 8.0 };
+    }
+
     ship.position.set(0, 0, 0);
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
   });
 
-  // Offset por nave
-  if (shipName === 'falcon') {
-    cameraOffsetByShip = { y: 1.8, z: 4.5 };
-  } else {
-    cameraOffsetByShip = { y: 2.2, z: 7 };
-  }
 }
-
 
 const selectedShip = localStorage.getItem("selectedShip");
 if (selectedShip) loadShip(selectedShip);
@@ -156,6 +155,7 @@ function animate() {
     enemyShots,
     scene,
     explosions,
+    physicsEngine,
     onDamage: damage,
     onScore: (type) => {
       incrementCombo();
@@ -202,7 +202,7 @@ function animate() {
 
   let activeCamera;
 
-  if (isFirstPerson && ship) {
+  if (cameraModeIndex === 2 && ship) {
     const shipWorldPos = new THREE.Vector3();
     ship.getWorldPosition(shipWorldPos);
 
@@ -219,26 +219,32 @@ function animate() {
 
     activeCamera = perspectiveCamera;
   } else {
-    activeCamera = usingPerspective ? thirdPersonCamera : orthoCamera;
+    activeCamera = cameraModeIndex === 0 ? thirdPersonCamera : orthoCamera;
   }
 
   renderer.render(scene, activeCamera);
+
+  physicsEngine.update();
 }
 
 window.addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
 
-  if (e.key.toLowerCase() === 'g') {
-    isFirstPerson = !isFirstPerson;
-  }
-
   if (e.key.toLowerCase() === 'c') {
-    usingPerspective = !usingPerspective;
-  }
+    cameraModeIndex = (cameraModeIndex + 1) % 3;
 
-  const cameraLabel = document.getElementById("cameraType");
-  if (cameraLabel) {
-    cameraLabel.textContent = usingPerspective ? "Perspetiva" : "Ortográfica";
+    const cameraLabel = document.getElementById("cameraType");
+    if (cameraLabel) {
+      if (cameraModeIndex === 0) {
+        cameraLabel.textContent = "Perspetiva";
+      } else if (cameraModeIndex === 1) {
+        cameraLabel.textContent = "Ortográfica";
+      } else {
+        cameraLabel.textContent = "Primeira Pessoa";
+      }
+    }
+
+    isFirstPerson = cameraModeIndex === 2;
   }
 
   if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);

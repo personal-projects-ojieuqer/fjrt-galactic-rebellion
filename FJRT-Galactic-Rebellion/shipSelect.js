@@ -80,14 +80,16 @@ let autoRotateTimeout2;
     autoRotateTimeout2 = setTimeout(() => autoRotate2 = true, 1000);
 }));
 
-const loader2 = new GLTFLoader();
-loader2.load('./media/models/falcon.glb', (gltf) => {
+loader.load('./media/models/falcon.glb', (gltf) => {
     const model2 = gltf.scene;
-    model2.scale.set(0.03, 0.03, 0.03);
-    model2.rotation.y = Math.PI;
-    model2.position.set(0, -0.1, 0);
+
+    //Escala e centralização ajustadas visualmente
+    model2.scale.set(0.008, 0.008, 0.008);   
+    model2.position.set(0, -0.25, 0);  
+    model2.rotation.y = Math.PI;     
+
     scene2.add(model2);
-    
+
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.6);
     directionalLight.position.set(10, 10, 10);
     scene2.add(directionalLight);
@@ -103,6 +105,8 @@ loader2.load('./media/models/falcon.glb', (gltf) => {
 }, undefined, (error) => {
     console.error('Erro ao carregar Falcon:', error);
 });
+
+
 
 //Assim, quando o jogador clicar em "Select X-Wing" ou "Select Starfighter", 
 // o jogo guarda a nave e já sabe o modo, depois envia para game.html.
