@@ -25,10 +25,20 @@
     const sharedListener = new THREE.AudioListener();
     const container = document.getElementById('game-container');
 
-    startCrawl(container, sharedListener, () => {
-      console.log("Crawl terminou. Avançar para sequência de imagens...");
-      window.location.href = "story-before.html";
-    });
+   startCrawl(container, sharedListener, () => {
+  const nextLevel = {
+    "1": "level1.html",
+    "2": "level2.html",
+    "3": "level3.html"
+  };
+
+  const storyLevel = localStorage.getItem("storyLevel") || "1";
+  const target = nextLevel[storyLevel] || "level1.html";
+
+  console.log(`Crawl do nível ${storyLevel} terminado. Redirecionando para ${target}`);
+  window.location.href = target;
+});
+
   </script>
 </body>
 </html>

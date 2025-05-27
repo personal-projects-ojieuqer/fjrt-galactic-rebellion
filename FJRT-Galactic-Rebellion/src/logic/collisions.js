@@ -26,7 +26,8 @@ export function checkCollisions({
   enemyShots,
   scene,
   explosions,
-  physicsEngine
+  physicsEngine,
+  onScore
 }) {
   if (!ship) return;
 
@@ -112,6 +113,8 @@ if (ship.name.toLowerCase().includes('falcon')) {
         shots.splice(i, 1);
         enemyShips.splice(j, 1);
         playExplosionSound();
+
+        if (onScore) onScore('enemy');
         hit = true;
       }
     });

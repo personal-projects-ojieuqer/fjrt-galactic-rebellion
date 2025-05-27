@@ -25,6 +25,10 @@ let isFirstPerson = false;
 let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
+let enemiesDestroyed = 0;
+const requiredKills = 10;
+
+
 const scene = new THREE.Scene();
 const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
@@ -63,6 +67,20 @@ const pointLight = new THREE.PointLight(0xffffff, 1.2);
 pointLight.position.set(0, 2, 15);
 scene.add(pointLight);
 
+function updateProgressBar() {
+  const progress = Math.min(100, (enemiesDestroyed / requiredKills) * 100);
+  const bar = document.getElementById('progress-bar');
+  if (bar) bar.style.width = `${progress}%`;
+}
+
+function updateEnemyCounter() {
+  const counter = document.getElementById('enemy-counter');
+  if (counter) {
+    counter.textContent = `Inimigos destruídos: ${enemiesDestroyed} / ${requiredKills}`;
+  }
+}
+
+
 function loadShip() {
   const loader = new GLTFLoader();
   const modelPath = './media/models/falcon.glb';
@@ -88,6 +106,44 @@ function updateTime() {
   }
   incrementGameTime();
 }
+
+function showVictoryMessage() {
+  const victoryBox = document.createElement('div');
+  victoryBox.innerHTML = `
+    <h1>Vitória!</h1>
+    <p>Você destruiu ${requiredKills} naves inimigas!</p>
+    <div style="margin-top: 20px;">
+      <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
+      <button id="btn-menu" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Voltar ao Menu de História</button>
+      <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
+    </div>
+  `;
+  victoryBox.style = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 30px;
+    font-size: 24px;
+    border-radius: 12px;
+    z-index: 1000;
+    text-align: center;
+  `;
+  document.body.appendChild(victoryBox);
+
+  // Eventos dos botões
+document.getElementById('btn-next').onclick = () => {
+  localStorage.setItem('storyLevel', '2');
+  window.location.href = 'story-crawl.html';
+};
+
+  document.getElementById('btn-menu').onclick = () => window.location.href = 'mode-selection.html';
+  document.getElementById('btn-restart').onclick = () => window.location.reload();
+}
+
+
 
 function animate() {
   requestAnimationFrame(animate);
@@ -142,11 +198,20 @@ function animate() {
     physicsEngine,
     onDamage: damage,
     onScore: (type) => {
-      incrementCombo();
-      setLastHitTime(Date.now());
-      const value = type === 'enemy' ? 50 : 30;
-      addPoints(value * getCombo());
+  incrementCombo();
+  setLastHitTime(Date.now());
+  const value = type === 'enemy' ? 50 : 30;
+  addPoints(value * getCombo());
+
+  if (type === 'enemy') {
+    enemiesDestroyed++;
+    updateProgressBar();
+     updateEnemyCounter();
+    if (enemiesDestroyed >= requiredKills) {
+      showVictoryMessage();
     }
+  }
+}
   });
 
   const delta = 0.016;
