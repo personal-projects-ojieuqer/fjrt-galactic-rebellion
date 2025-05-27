@@ -22,8 +22,9 @@ let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 
 const lastShotTimeRef = { value: 0 };
 
 let isFirstPerson = false;
-let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
+let cameraModeIndex = 0;
 let cameraOffsetByShip = { y: 2.2, z: 7 };
+let isLightingEnabled = true;
 
 const scene = new THREE.Scene();
 const physicsEngine = new PhysicsEngine(scene);
@@ -54,14 +55,23 @@ document.body.appendChild(renderer.domElement);
 const reticle = createReticle();
 scene.add(reticle);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x333333, 0.6));
-const dirLight = new THREE.DirectionalLight(0xffffff, 1);
-dirLight.position.set(5, 10, 7.5);
-scene.add(dirLight);
-
-const pointLight = new THREE.PointLight(0xffffff, 1.2);
+// Luzes
+let ambientLight = new THREE.HemisphereLight(0xffffff, 0x333333, 0.6);
+let directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+directionalLight.position.set(5, 10, 7.5);
+let pointLight = new THREE.PointLight(0xffffff, 1.2);
 pointLight.position.set(0, 2, 15);
+
+scene.add(ambientLight);
+scene.add(directionalLight);
 scene.add(pointLight);
+
+function toggleLights() {
+  isLightingEnabled = !isLightingEnabled;
+  ambientLight.visible = isLightingEnabled;
+  directionalLight.visible = isLightingEnabled;
+  pointLight.visible = isLightingEnabled;
+}
 
 function loadShip(shipName) {
   const loader = new GLTFLoader();
@@ -70,18 +80,16 @@ function loadShip(shipName) {
     if (ship) scene.remove(ship);
     ship = gltf.scene;
     if (shipName === 'xwing') {
-      ship.scale.set(0.1, 0.1, 0.1);          
+      ship.scale.set(0.1, 0.1, 0.1);
       cameraOffsetByShip = { y: 2.8, z: 6.2 };
-    } else if (shipName === 'starfighter') {
-      ship.scale.set(0.01, 0.01, 0.01);        
-      cameraOffsetByShip = { y: 3.2, z: 8.0 };
+    } else {
+      ship.scale.set(0.008, 0.008, 0.008);
+      cameraOffsetByShip = { y: 2.2, z: 7 };
     }
-
-    ship.position.set(0, 0, 0);
+    ship.position.set(0, -0.25, 0);
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
   });
-
 }
 
 const selectedShip = localStorage.getItem("selectedShip");
@@ -101,25 +109,14 @@ function animate() {
   if (!ship) return;
 
   if (getHealth() <= 0 && !getIsGameOver()) {
-  setIsGameOver(true);
-  const gameOverPanel = document.getElementById("game-over");
-  const finalScoreLabel = document.getElementById("final-score");
-  const hud = document.getElementById("hud");
-
-  if (finalScoreLabel) {
-    finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
+    setIsGameOver(true);
+    const gameOverPanel = document.getElementById("game-over");
+    const finalScoreLabel = document.getElementById("final-score");
+    if (gameOverPanel && finalScoreLabel) {
+      finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
+      gameOverPanel.style.display = "block";
+    }
   }
-  if (gameOverPanel) {
-    gameOverPanel.style.display = "block";
-    gameOverPanel.style.opacity = 0;
-    setTimeout(() => gameOverPanel.style.opacity = 1, 10);
-  }
-  if (hud) {
-    hud.style.transition = 'opacity 1s';
-    hud.style.opacity = 0;
-  }
-}
-
 
   if (getIsGameOver()) return;
 
@@ -232,19 +229,17 @@ window.addEventListener('keydown', e => {
 
   if (e.key.toLowerCase() === 'c') {
     cameraModeIndex = (cameraModeIndex + 1) % 3;
-
     const cameraLabel = document.getElementById("cameraType");
     if (cameraLabel) {
-      if (cameraModeIndex === 0) {
-        cameraLabel.textContent = "Perspetiva";
-      } else if (cameraModeIndex === 1) {
-        cameraLabel.textContent = "Ortográfica";
-      } else {
-        cameraLabel.textContent = "Primeira Pessoa";
-      }
+      cameraLabel.textContent =
+        cameraModeIndex === 0 ? "Perspetiva" :
+        cameraModeIndex === 1 ? "Ortográfica" : "Primeira Pessoa";
     }
-
     isFirstPerson = cameraModeIndex === 2;
+  }
+
+  if (e.key.toLowerCase() === 'l') {
+    toggleLights();
   }
 
   if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);
