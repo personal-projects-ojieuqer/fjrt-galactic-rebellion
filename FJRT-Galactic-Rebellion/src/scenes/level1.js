@@ -69,8 +69,8 @@ function loadShip() {
   loader.load(modelPath, gltf => {
     if (ship) scene.remove(ship);
     ship = gltf.scene;
-    ship.scale.set(0.1, 0.1, 0.1);
-    ship.position.set(0, 0, 0);
+    ship.scale.set(0.008, 0.008, 0.008);
+    ship.position.set(0, -0.25, 0);
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
   });
