@@ -10,11 +10,15 @@
 <body>
   <canvas id="gameCanvas"></canvas>  <!-- Canvas do Jogo -->
   <div id="hud">
-    <div id="points">Pontos: 0</div>
-    <div id="time">Tempo: 0s</div>
-    <div id="health-bar-container">
-      <div id="health-bar"></div>
-    </div>
+  <div id="points">Pontos: 0</div>
+  <div id="time">Tempo: 0s</div>
+  <div id="enemy-counter" style="margin-top: 10px; font-size: 16px; color: #fff;">
+    Inimigos destruídos: 0 / 10
+  </div>
+  <div id="health-bar-container">
+    <div id="health-bar"></div>
+  </div>
+</div>
   </div>
   <!-- Tela de Game Over -->
 <div id="game-over" style="
@@ -73,5 +77,25 @@
 ">
   Modo de Câmara: <span id="cameraType">Perspetiva</span>
 </div>
+<div id="progress-container" style="
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 20px;
+  background: #444;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 999;
+">
+  <div id="progress-bar" style="
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, limegreen, green);
+    transition: width 0.3s;
+  "></div>
+</div>
+
 </body>
 </html>
