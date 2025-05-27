@@ -102,15 +102,25 @@ function animate() {
   if (!ship) return;
 
   if (getHealth() <= 0 && !getIsGameOver()) {
-    setIsGameOver(true);
-    const gameOverPanel = document.getElementById("game-over");
-    const finalScoreLabel = document.getElementById("final-score");
+  setIsGameOver(true);
+  const gameOverPanel = document.getElementById("game-over");
+  const finalScoreLabel = document.getElementById("final-score");
+  const hud = document.getElementById("hud");
 
-    if (gameOverPanel && finalScoreLabel) {
-      finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
-      gameOverPanel.style.display = "block";
-    }
+  if (finalScoreLabel) {
+    finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
   }
+  if (gameOverPanel) {
+    gameOverPanel.style.display = "block";
+    gameOverPanel.style.opacity = 0;
+    setTimeout(() => gameOverPanel.style.opacity = 1, 10);
+  }
+  if (hud) {
+    hud.style.transition = 'opacity 1s';
+    hud.style.opacity = 0;
+  }
+}
+
 
   if (getIsGameOver()) return;
 

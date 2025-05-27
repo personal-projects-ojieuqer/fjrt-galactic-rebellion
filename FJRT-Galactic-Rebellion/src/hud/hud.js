@@ -23,6 +23,14 @@ export function updateHUD() {
   if (healthBar) {
     const health = getHealth();
     healthBar.style.width = `${health}%`;
-    healthBar.style.backgroundColor = health <= 30 ? 'red' : 'green';
+    
+    if (health > 60) {
+    healthBar.style.background = 'linear-gradient(to right, #00ff8c, #00d6ff)';
+  } else if (health > 30) {
+    healthBar.style.background = 'linear-gradient(to right, #ffe400, #ffaa00)';
+  } else {
+    healthBar.style.background = 'linear-gradient(to right, #ff4d4d, #ff0000)';
+  }
   }
 }
+
