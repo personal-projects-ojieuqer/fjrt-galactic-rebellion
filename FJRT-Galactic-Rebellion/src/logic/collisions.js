@@ -131,6 +131,7 @@ if (ship.name.toLowerCase().includes('falcon')) {
         shots.splice(i, 1);
         asteroids.splice(j, 1);
         playExplosionSound();
+        if (onScore) onScore('asteroid');
         hit = true;
       }
     });

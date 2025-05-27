@@ -25,6 +25,10 @@ let isFirstPerson = false;
 let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
+let asteroidsDestroyed = 0;
+const requiredAsteroids = 20;
+
+
 const scene = new THREE.Scene();
 const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
@@ -63,6 +67,20 @@ const pointLight = new THREE.PointLight(0xffffff, 1.2);
 pointLight.position.set(0, 2, 15);
 scene.add(pointLight);
 
+function updateProgressBar() {
+  const progress = Math.min(100, (asteroidsDestroyed / requiredAsteroids) * 100);
+  const bar = document.getElementById('progress-bar');
+  if (bar) bar.style.width = `${progress}%`;
+}
+
+function updateAsteroidCounter() {
+  const counter = document.getElementById('enemy-counter');
+  if (counter) {
+    counter.textContent = `Asteroides destruídos: ${asteroidsDestroyed} / ${requiredAsteroids}`;
+  }
+}
+
+
 function loadShip() {
   const loader = new GLTFLoader();
   const modelPath = './media/models/falcon.glb';
@@ -88,6 +106,40 @@ function updateTime() {
   }
   incrementGameTime();
 }
+
+function showVictoryMessage() {
+  isPaused = true;
+  const victoryBox = document.createElement('div');
+  victoryBox.innerHTML = `
+    <h1>Vitória!</h1>
+    <p>Você destruiu ${requiredAsteroids} asteroides!</p>
+    <div style="margin-top: 20px;">
+      <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
+      <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
+    </div>
+  `;
+  victoryBox.style = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 30px;
+    font-size: 24px;
+    border-radius: 12px;
+    z-index: 1000;
+    text-align: center;
+  `;
+  document.body.appendChild(victoryBox);
+
+  document.getElementById('btn-next').onclick = () => {
+    localStorage.setItem('storyLevel', '3');
+    window.location.href = 'story-after.html';
+  };
+  document.getElementById('btn-restart').onclick = () => window.location.reload();
+}
+
 
 function animate() {
   requestAnimationFrame(animate);
@@ -132,22 +184,33 @@ function animate() {
   applyAimAssist(shots, [...enemyShips, ...asteroids]);
 
   checkCollisions({
-    ship,
-    asteroids,
-    enemyShips,
-    shots,
-    enemyShots,
-    scene,
-    explosions,
-    physicsEngine,
-    onDamage: damage,
-    onScore: (type) => {
-      incrementCombo();
-      setLastHitTime(Date.now());
-      const value = type === 'enemy' ? 50 : 30;
-      addPoints(value * getCombo());
+  ship,
+  asteroids,
+  enemyShips,
+  shots,
+  enemyShots,
+  scene,
+  explosions,
+  physicsEngine,
+  onDamage: damage,
+  onScore: (type) => {
+    incrementCombo();
+    setLastHitTime(Date.now());
+    const value = type === 'enemy' ? 50 : 30;
+    addPoints(value * getCombo());
+
+    if (type === 'asteroid') {
+      asteroidsDestroyed++;
+      updateProgressBar();
+      updateAsteroidCounter();
+
+      if (asteroidsDestroyed >= requiredAsteroids) {
+        showVictoryMessage();
+      }
     }
-  });
+  }
+});
+
 
   const delta = 0.016;
   explosions.forEach((explosion, index) => {
