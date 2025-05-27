@@ -4,55 +4,176 @@
   <meta charset="UTF-8" />
   <title>Galactic Rebellion - Jogo</title>
   <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Orbitron', sans-serif;
+      background-color: black;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* HUD */
+    #hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(10, 10, 10, 0.6);
+      padding: 16px 24px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 18px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      transition: opacity 1s ease;
+    }
+
+    #health-bar-container {
+      width: 220px;
+      height: 12px;
+      background-color: rgba(255, 255, 255, 0.12);
+      margin-top: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    #health-bar {
+      height: 100%;
+      background: linear-gradient(to right, #00ff8c, #00d6ff);
+      width: 100%;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* Camera Mode Display */
+    #cameraMode {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(25, 25, 25, 0.85);
+      color: #ddd;
+      padding: 10px 20px;
+      font-size: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Game Over */
+    #game-over {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(12, 12, 12, 0.95);
+      color: #ffffff;
+      padding: 50px 60px;
+      border-radius: 20px;
+      text-align: center;
+      display: none;
+      z-index: 2000;
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      animation: fadeInUp 0.9s ease;
+    }
+
+    #game-over p {
+      margin: 14px 0;
+    }
+
+    #game-over p:first-child {
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    #final-score {
+      font-size: 1.6rem;
+      color: #ffcb3b;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    #game-over button {
+      padding: 14px 34px;
+      font-size: 1rem;
+      color: white;
+      background: transparent;
+      border: 2px solid white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: 0.3s ease;
+    }
+
+    #game-over button:hover {
+      background: white;
+      color: black;
+      box-shadow: 0 0 18px white;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 25px));
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+  </style>
 </head>
-<script type="module" src="./game.js"></script>
 <body>
-  <canvas id="gameCanvas"></canvas>  <!-- Canvas do Jogo -->
+
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
   <div id="hud">
-    <div id="points">Pontos: 0</div>
-    <div id="time">Tempo: 0s</div>
+    <div id="points">Score: 0</div>
+    <div id="time">Time: 0s</div>
     <div id="health-bar-container">
       <div id="health-bar"></div>
     </div>
   </div>
+
+  <!-- Modo de Câmara -->
+  <div id="cameraMode">
+    Modo de Câmara: <span id="cameraType">Perspetiva</span>
+  </div>
+
   <!-- Tela de Game Over -->
-<div id="game-over" style="
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0, 0, 0, 0.85);
-  color: white;
-  padding: 30px;
-  font-size: 24px;
-  display: none;
-  text-align: center;
-  border-radius: 12px;
-  z-index: 1000;
-">
-  <p>Game Over</p>
-  <p id="final-score">Pontuação final: 0</p>
-  <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; font-size: 18px;">Recomeçar</button>
-</div>
-<div id="cameraMode" style="
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: linear-gradient(145deg, rgba(40,40,40,0.85), rgba(20,20,20,0.85));
-  color: #e0e0e0;
-  padding: 10px 16px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 14.5px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-  z-index: 1000;
-  letter-spacing: 0.5px;
-  font-weight: 500;
-  transition: all 0.3s ease-in-out;
-  backdrop-filter: blur(4px);
-  user-select: none;
-">
-  Modo de Câmara: <span id="cameraType">Perspetiva</span>
-</div>
+  <div id="game-over">
+    <p>.𖥔 ݁ ˖🪐.𖥔 ݁ ˖ GAME OVER .𖥔 ݁ ˖🪐.𖥔 ݁ ˖</p>
+    <p id="final-score">Pontuação Final: 0</p>
+    <button onclick="location.reload()">Restart</button>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+
+  <script>
+
+      // Mostrar Game Over
+      function showGameOver(finalPoints) {
+        document.getElementById('final-score').innerText = `Pontuação Final: ${finalPoints}`;
+        document.getElementById('game-over').style.display = 'block';
+
+        // Desaparecer HUD
+        const hud = document.getElementById('hud');
+        hud.style.opacity = '0';
+        
+        const cameraModePanel = document.getElementById("cameraMode");
+        hud.style.opacity = '0';
+      }
+    </script>
+
 </body>
 </html>

@@ -92,6 +92,26 @@
       opacity: 1;
       box-shadow: 0 0 10px white;
     }
+
+    #level-preview {
+      position: absolute;
+      width: 360px;
+      height: 220px;
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #level-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
+    }
+
   </style>
 </head>
 <body>
@@ -106,17 +126,54 @@
       <button onclick="startLevel(2)">Episode V - The Empire Strikes Back</button>
       <button onclick="startLevel(3)">Episode VI - Return of the Jedi</button>
     </div>
+    
+    <div id="level-preview">
+      <img id="preview-img" src="" alt="Preview" />
+    </div>
 
-    <button class="back-button" onclick="window.location.href='index.html'">Voltar ao Menu</button>
+    <button class="back-button" onclick="window.location.href='index.html'">Return to Menu</button>
   </div>
 
   <script>
+    const preview = document.getElementById("level-preview");
+    const previewImg = document.getElementById("preview-img");
+
+    const levelData = {
+      1: 'media/images/preview1.png',
+      2: 'media/images/preview2.png',
+      3: 'media/images/preview3.png'
+    };
+
+    function showPreview(level, button) {
+      previewImg.src = levelData[level];
+
+      const rect = button.getBoundingClientRect();
+      preview.style.left = `${rect.left + rect.width / 2 - 180}px`; // centraliza horizontalmente (180 = metade da largura da imagem)
+      preview.style.top = `${rect.bottom + window.scrollY + 10}px`;  // 10px abaixo do botão
+
+      preview.style.opacity = 1;
+      preview.style.transform = 'translateY(0)';
+    }
+
+    function hidePreview() {
+      preview.style.opacity = 0;
+      preview.style.transform = 'translateY(-20px)';
+    }
+
     function startLevel(level) {
       localStorage.setItem("storyLevel", level);
       localStorage.setItem("gameMode", "story");
       localStorage.setItem("storyModePart", "before");
       window.location.href = "story-crawl.html";
     }
+
+    // Adiciona eventos aos botões dinamicamente
+    document.querySelectorAll(".level-buttons button").forEach((btn, index) => {
+      const level = index + 1;
+      btn.addEventListener('mouseenter', () => showPreview(level, btn));
+      btn.addEventListener('mouseleave', hidePreview);
+    });
   </script>
+
 </body>
 </html>

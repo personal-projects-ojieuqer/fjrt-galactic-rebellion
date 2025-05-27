@@ -43,11 +43,16 @@
     }
   </style>
 </head>
+
+<audio id="story-music" autoplay loop volume="0.5">
+  <source src="media/audio/beforeLevel.mp3" type="audio/mp3" />
+</audio>
+
 <body>
   <div class="story-wrapper">
     <img id="story-image" class="story-image" src="" alt="História Before">
   </div>
-  <div class="hint">Pressiona espaço ou clica para avançar</div>
+  <div class="hint">Press space or click to move forward</div>
 
     <script>
     const storyManifest = {
@@ -72,7 +77,7 @@
 
       if (currentIndex >= totalImages) {
         console.log("Fim das imagens BEFORE.");
-        window.location.href = `level${level}.html`;  // <-- Redireciona para o nível jogável
+        window.location.href = `level${level}.html`;  
         return;
       }
 
