@@ -2,7 +2,6 @@ window.addEventListener("DOMContentLoaded", () => {
   window.isPaused = false;
 
   document.addEventListener('keydown', (e) => {
-    console.log("Tecla pressionada:", e.key);
     if (e.key === 'Escape') {
       if (isPaused) {
         resumeGame();
@@ -27,4 +26,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
 function returnToMenu() {
   window.location.href = "story-selection.html";
+}
+
+function returnToMenuFreeMode() {
+  window.location.href = "ship-selection.html";
 }
