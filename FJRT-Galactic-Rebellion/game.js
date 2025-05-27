@@ -66,6 +66,80 @@ pointLight.userData.originalIntensity = pointLight.intensity;
 
 scene.add(ambientLight, hemisphereLight, directionalLight, pointLight);
 
+// Estados iniciais das luzes
+const luzStates = {
+  hemisphere: false,
+  directional: false,
+  ambient: true,
+  point: false
+};
+
+ambientLight.userData.originalIntensity = ambientLight.intensity;
+hemisphereLight.userData.originalIntensity = hemisphereLight.intensity;
+directionalLight.userData.originalIntensity = directionalLight.intensity;
+pointLight.userData.originalIntensity = pointLight.intensity;
+
+
+// Define visibilidade inicial
+ambientLight.visible = true;
+hemisphereLight.visible = false;
+directionalLight.visible = false;
+pointLight.visible = false;
+
+// Mapeamento entre luzes, IDs e rótulos
+const luzes = {
+  hemisphere: {
+    obj: hemisphereLight,
+    id: "lightHemisphere",
+    label: "Hemisphere Light"
+  },
+  directional: {
+    obj: directionalLight,
+    id: "lightDirectional",
+    label: "Directional Light"
+  },
+  ambient: {
+    obj: ambientLight,
+    id: "lightAmbient",
+    label: "Ambient Light"
+  },
+  point: {
+    obj: pointLight,
+    id: "lightPoint",
+    label: "Point Light"
+  }
+};
+
+function toggleLuz(tipo) {
+  const luz = luzes[tipo];
+  if (!luz) return;
+
+  const novaVisibilidade = !luz.obj.visible;
+
+  luz.obj.visible = novaVisibilidade;
+  luzStates[tipo] = novaVisibilidade;
+
+  // Corrige intensidade (opcional se usas isso visualmente)
+  luz.obj.intensity = novaVisibilidade ? luz.obj.userData.originalIntensity : 0;
+
+  // Atualiza o HUD
+  const hud = document.getElementById(luz.id);
+  if (hud) {
+    hud.textContent = `${luz.label}: ${novaVisibilidade ? "On" : "Off"}`;
+  }
+
+  // Verifica se todas estão off
+  const tudoOff = Object.values(luzes).every(l => !l.obj.visible);
+  if (tudoOff && !isDarkMode) {
+    escurecerTudo();
+    isDarkMode = true;
+  } else if (!tudoOff && isDarkMode) {
+    restaurarTudo();
+    isDarkMode = false;
+  }
+}
+
+
 // 🧠 Funções escurecer/restaurar
 const originalMaterials = new Map();
 
@@ -80,17 +154,25 @@ function escurecerTudo() {
       if (obj.material.color) obj.material.color.set(0x000000);
       if (obj.material.emissive) obj.material.emissive.set(0x000000);
       obj.material.emissiveIntensity = 0;
-      obj.material.metalness = 0;
-      obj.material.roughness = 1;
     }
   });
 
-  ambientLight.visible = false;
-  hemisphereLight.visible = false;
-  directionalLight.visible = false;
-  pointLight.visible = false;
   scene.background = new THREE.Color(0x000000);
+
+  // Apaga TODAS as luzes e atualiza HUD + estados
+  Object.entries(luzes).forEach(([key, l]) => {
+    l.obj.visible = false;
+    l.obj.intensity = 0;
+    luzStates[key] = false;
+
+    const hud = document.getElementById(l.id);
+    if (hud) {
+      hud.textContent = `${l.label}: Off`;
+    }
+  });
 }
+
+
 
 function restaurarTudo() {
   scene.traverse(obj => {
@@ -100,14 +182,21 @@ function restaurarTudo() {
     }
   });
 
+  const loader = new THREE.TextureLoader();
   loader.load('./media/textures/space.jpg', texture => {
     scene.background = texture;
   });
 
-  ambientLight.visible = true;
-  hemisphereLight.visible = true;
-  directionalLight.visible = true;
-  pointLight.visible = true;
+  // Só ativa as luzes que estavam ON antes
+  Object.entries(luzes).forEach(([key, l]) => {
+    l.obj.visible = luzStates[key];
+    l.obj.intensity = luzStates[key] ? l.obj.userData.originalIntensity : 0;
+
+    const hud = document.getElementById(l.id);
+    if (hud) {
+      hud.textContent = `${l.label}: ${luzStates[key] ? "On" : "Off"}`;
+    }
+  });
 }
 
 // ✅ Verifica se TODAS as luzes estão off
@@ -157,6 +246,7 @@ function updateTime() {
 function animate() {
   requestAnimationFrame(animate);
   if (!ship) return;
+  if (isPaused) return;
 
   if (getHealth() <= 0 && !getIsGameOver()) {
     setIsGameOver(true);
@@ -263,18 +353,55 @@ function animate() {
 }
 
 window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === 'c') {
+    cameraModeIndex = (cameraModeIndex + 1) % 3;
+
+    const cameraLabel = document.getElementById("cameraType");
+    if (cameraLabel) {
+      if (cameraModeIndex === 0) {
+        cameraLabel.textContent = "Perspective";
+      } else if (cameraModeIndex === 1) {
+        cameraLabel.textContent = "Orthographic";
+      } else {
+        cameraLabel.textContent = "First Person";
+      }
+    }
+
+    isFirstPerson = cameraModeIndex === 2;
+  }
+
+  if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);
+  if (e.key.toLowerCase() === 'shift') setTurboMode(true);
+  if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
+});
+
+window.addEventListener('keydown', e => {
   const key = e.key.toLowerCase();
   keys[key] = true;
 
-  if (key === 'k') {
-    isDarkMode = !isDarkMode;
-    isDarkMode ? escurecerTudo() : restaurarTudo();
-  }
+  //if (key === 'k') {
+    //isDarkMode = !isDarkMode;
+    //isDarkMode ? escurecerTudo() : restaurarTudo();
+  //}
 
-  if (key === 'l') toggleLight(ambientLight);
-  if (key === 'i') toggleLight(hemisphereLight);
-  if (key === 'o') toggleLight(directionalLight);
-  if (key === 'p') toggleLight(pointLight);
+  if (key === 'l') {
+    
+    toggleLuz("ambient");
+  }
+  if (key === 'i') {
+    
+    toggleLuz("hemisphere");
+  }
+  if (key === 'o') {
+  
+    toggleLuz("directional");
+  }
+  if (key === 'p') {
+
+    toggleLuz("point");
+  }
 
   if (key === 'c') {
     cameraModeIndex = (cameraModeIndex + 1) % 3;
@@ -285,6 +412,15 @@ window.addEventListener('keydown', e => {
   if (key === 'shift') setTurboMode(true);
   if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
 });
+
+function updateLightLabel(label) {
+  const lightLabel = document.getElementById("lightMode");
+  if (!lightLabel) return;
+
+  lightLabel.textContent = `Ligth Mode: ${label}`;
+  lightLabel.style.display = "block";
+
+}
 
 window.addEventListener('keyup', e => {
   keys[e.key.toLowerCase()] = false;

@@ -284,11 +284,11 @@ window.addEventListener('keydown', e => {
     const cameraLabel = document.getElementById("cameraType");
     if (cameraLabel) {
       if (cameraModeIndex === 0) {
-        cameraLabel.textContent = "Perspetiva";
+        cameraLabel.textContent = "Perspective";
       } else if (cameraModeIndex === 1) {
-        cameraLabel.textContent = "Ortográfica";
+        cameraLabel.textContent = "Orthographic";
       } else {
-        cameraLabel.textContent = "Primeira Pessoa";
+        cameraLabel.textContent = "First Person";
       }
     }
 
