@@ -13,6 +13,7 @@
       align-items: center;
       height: 100vh;
       color: white;
+      font-family: sans-serif;
     }
 
     .story-wrapper {
@@ -41,20 +42,38 @@
       font-size: 1rem;
       pointer-events: none;
     }
+
+    #loading-bar {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 6px;
+      width: 0;
+      background: white;
+      box-shadow: 0 0 10px white;
+      z-index: 999;
+      transition: width 1.5s ease;
+      border-radius: 3px;
+    }
   </style>
 </head>
 
-<audio id="story-music" autoplay loop volume="0.5">
-  <source src="media/audio/beforeLevel.mp3" type="audio/mp3" />
-</audio>
-
 <body>
+  <!-- 🎵 Música -->
+  <audio id="story-music" autoplay loop>
+    <source src="media/audio/beforeLevel.mp3" type="audio/mp3" />
+  </audio>
+
   <div class="story-wrapper">
     <img id="story-image" class="story-image" src="" alt="História Before">
   </div>
   <div class="hint">Press space or click to move forward</div>
 
-    <script>
+  <!-- 🔄 Barra de carregamento -->
+  <div id="loading-bar"></div>
+
+  <script>
     const storyManifest = {
       "1": { "before": 7 },
       "2": { "before": 6 },
@@ -67,6 +86,7 @@
     let isAnimating = false;
 
     const img = document.getElementById('story-image');
+    const loadingBar = document.getElementById('loading-bar');
 
     function getImagePath(index) {
       return `src/scenes/story/level${level}/before/img${index}.png`;
@@ -75,9 +95,18 @@
     function nextImage() {
       if (isAnimating) return;
 
+      // Fim da história
       if (currentIndex >= totalImages) {
         console.log("Fim das imagens BEFORE.");
-        window.location.href = `level${level}.html`;  
+
+        // Mostra a barra de loading e redireciona após 1.5s
+        loadingBar.style.width = '0';
+        void loadingBar.offsetWidth;
+        loadingBar.style.width = '100%';
+
+        setTimeout(() => {
+          window.location.href = `level${level}.html`;
+        }, 1500);
         return;
       }
 
@@ -92,7 +121,6 @@
 
         img.style.transform = 'translateX(30px)';
         img.style.opacity = 0;
-
         void img.offsetWidth;
 
         img.style.opacity = 1;
@@ -108,10 +136,9 @@
       nextImage();
     }
 
-    // Inicializar primeira imagem
+    // Inicializa
     img.src = getImagePath(currentIndex);
 
-    // Controles
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') next();
     });
@@ -120,6 +147,5 @@
 
     console.log(`Iniciado: BEFORE - Nível ${level} - ${totalImages} imagens`);
   </script>
-
 </body>
 </html>

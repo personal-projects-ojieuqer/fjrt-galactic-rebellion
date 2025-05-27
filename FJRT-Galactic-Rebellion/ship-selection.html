@@ -128,7 +128,8 @@
   <video id="bg-video" autoplay loop muted playsinline src="./media/video/background.mp4"></video>
   <div class="overlay"></div>
 
-  <button id="backButton" onclick="goBack()">← Back</button>
+  <!-- ✅ Botão de voltar sem onclick direto -->
+  <button id="backButton">← Back</button>
 
   <h1>Select Your Starship</h1>
 
@@ -143,24 +144,21 @@
       <div class="shipBox">
         <canvas id="ship2"></canvas>
       </div>
-      <button onclick="selectShip('starfighter')">Select Starfighter</button>
+      <button onclick="selectShip('starfighter')">Select Millennium Falcon</button>
     </div>
   </div>
 
-  <!-- 🔵 Barra de carregamento -->
   <div id="loading-bar"></div>
 
-  <!-- Script principal -->
   <script type="module" src="./shipSelect.js"></script>
 
-  <!-- Script extra: Função de loading e override da seleção -->
   <script>
     function startLoading(callback) {
       const bar = document.getElementById('loading-bar');
       if (!bar) return;
 
       bar.style.width = '0';
-      void bar.offsetWidth; // força reflow
+      void bar.offsetWidth;
       bar.style.width = '100%';
 
       setTimeout(() => {
@@ -168,6 +166,7 @@
       }, 1500);
     }
 
+    // ✅ Ao escolher a nave
     window.selectShip = function (shipName) {
       localStorage.setItem("selectedShip", shipName);
       startLoading(() => {
@@ -175,9 +174,12 @@
       });
     };
 
-    function goBack() {
-      window.location.href = "mode-selection.html";
-    }
+    // ✅ Botão ← Back com loading
+    document.getElementById("backButton").addEventListener("click", () => {
+      startLoading(() => {
+        window.location.href = "mode-selection.html";
+      });
+    });
   </script>
 </body>
 </html>
