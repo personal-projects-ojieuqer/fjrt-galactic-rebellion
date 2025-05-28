@@ -26,7 +26,7 @@ let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
 let enemiesDestroyed = 0;
-const requiredKills = 10;
+const requiredKills = 1;
 
 
 const scene = new THREE.Scene();
@@ -108,39 +108,100 @@ function updateTime() {
 }
 
 function showVictoryMessage() {
-   setIsGameOver(true);
-   
+  setIsGameOver(true);
+
+  // Cria o container principal
   const victoryBox = document.createElement('div');
   victoryBox.innerHTML = `
-    <h1>Vitória!</h1>
-    <p>Você destruiu ${requiredKills} naves inimigas!</p>
-    <div style="margin-top: 20px;">
-    <button id="btn-next" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Avançar</button>
-    <button id="btn-restart" style="margin: 6px; padding: 10px 20px; font-size: 16px;">Repetir</button>
-  </div>
-`;
-  victoryBox.style = `
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0,0,0,0.85);
-    color: white;
-    padding: 30px;
-    font-size: 24px;
-    border-radius: 12px;
-    z-index: 1000;
-    text-align: center;
+    <style>
+      .victory-box {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(20, 20, 20, 0.85);
+        backdrop-filter: blur(8px);
+        color: white;
+        padding: 40px 50px;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+        text-align: center;
+        z-index: 2000;
+        font-family: 'Orbitron', sans-serif;
+        animation: fadeInUp 0.8s ease;
+      }
+
+      .victory-box h1 {
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px white;
+      }
+
+      .victory-box p {
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+      }
+
+      .victory-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .victory-btn {
+        padding: 14px 32px;
+        font-size: 1rem;
+        border: 2px solid white;
+        background: transparent;
+        color: white;
+        border-radius: 12px;
+        cursor: pointer;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+      }
+
+      .victory-btn:hover {
+        background: white;
+        color: black;
+        box-shadow: 0 0 15px white;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translate(-50%, calc(-50% + 30px));
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+        }
+      }
+    </style>
+
+    <div class="victory-box">
+      <h1>🛸 Victory!</h1>
+      <p>You've destroyed  ${requiredKills} enemy ships!</p>
+      <div class="victory-buttons">
+        <button id="btn-next" class="victory-btn">Continue</button>
+        <button id="btn-restart" class="victory-btn">Repeat</button>
+      </div>
+    </div>
   `;
+
   document.body.appendChild(victoryBox);
 
-  // Eventos dos botões
-document.getElementById('btn-next').onclick = () => {
-  localStorage.setItem('storyLevel', '1'); // nível atual
-  window.location.href = 'story-after.html';
-};
-  document.getElementById('btn-restart').onclick = () => window.location.reload();
+  // Eventos dos botõessdssd
+  document.getElementById('btn-next').onclick = () => {
+    localStorage.setItem('storyLevel', '1'); // ou nível seguinte
+    window.location.href = 'story-after.html';
+  };
+
+  document.getElementById('btn-restart').onclick = () => {
+    window.location.reload();
+  };
 }
+
 
 
 

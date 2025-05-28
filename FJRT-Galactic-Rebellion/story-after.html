@@ -41,6 +41,34 @@
       font-size: 1rem;
       pointer-events: none;
     }
+
+    .story-button-group {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+}
+
+.story-btn {
+  padding: 14px 32px;
+  font-size: 1rem;
+  font-family: 'Orbitron', sans-serif;
+  border: 2px solid white;
+  background: transparent;
+  color: white;
+  border-radius: 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.story-btn:hover {
+  background: white;
+  color: black;
+  box-shadow: 0 0 15px white;
+}
+
   </style>
 </head>
 
@@ -52,7 +80,7 @@
   <div class="story-wrapper">
     <img id="story-image" class="story-image" src="" alt="História After">
   </div>
-  <div class="hint">Pressiona espaço ou clica para avançar</div>
+  <div class="hint">Press space or click to move forward</div>
 
   <script>
     // Manifesto das imagens AFTER
@@ -97,6 +125,8 @@
           isAnimating = false;
           if (currentIndex >= totalImages) {
             console.log("Fim das imagens AFTER.");
+            
+            document.querySelector('.hint').style.display = 'none';
 
   const wrapper = document.querySelector('.story-wrapper');
   const btnContainer = document.createElement('div');
@@ -110,22 +140,28 @@
     z-index: 1000;
   `;
 
-  const btnNext = document.createElement('button');
-  btnNext.textContent = "Avançar para o próximo capítulo";
-  btnNext.style = "padding: 10px 20px; font-size: 16px;";
-  btnNext.onclick = () => {
-    const nextLevel = (parseInt(level) + 1).toString();
-    localStorage.setItem('storyLevel', nextLevel);
-    window.location.href = 'story-crawl.html';
-  };
+const btnNext = document.createElement('button');
+btnNext.textContent = "On to the next chapter";
+btnNext.classList.add('story-btn');
+btnNext.onclick = () => {
+  const nextLevel = (parseInt(level) + 1).toString();
+  localStorage.setItem('storyLevel', nextLevel);
+  window.location.href = 'story-crawl.html';
+};
 
-  const btnMenu = document.createElement('button');
-  btnMenu.textContent = "Retornar ao menu de história";
-  btnMenu.style = "padding: 10px 20px; font-size: 16px;";
-  btnMenu.onclick = () => {
-    window.location.href = 'story-selection.html';
-  };
+const btnMenu = document.createElement('button');
+btnMenu.textContent = "Return to the history menu";
+btnMenu.classList.add('story-btn');
+btnMenu.onclick = () => {
+  window.location.href = 'story-selection.html';
+};
 
+// Adiciona onde precisares no DOM, por exemplo:
+const container = document.createElement('div');
+container.classList.add('story-button-group');
+container.appendChild(btnNext);
+container.appendChild(btnMenu);
+document.body.appendChild(container);
   btnContainer.appendChild(btnNext);
   btnContainer.appendChild(btnMenu);
   wrapper.appendChild(btnContainer);

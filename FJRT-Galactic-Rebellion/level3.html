@@ -11,49 +11,205 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- HUD -->
-  <div id="hud">
-    <div id="points">Pontos: 0</div>
-    <div id="time">Tempo: 0s</div>
-    <div id="enemy-counter" style="margin-top: 10px; font-size: 16px; color: #fff;">
-      Asteroides destruídos: 0 / 20
-    </div>
-    <div id="health-bar-container">
-      <div id="health-bar"></div>
+  <!-- HUD -->
+  <div id="hud" style="
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 18px 22px;
+  border-radius: 14px;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  color: #ffffff;
+  z-index: 1000;
+  line-height: 1.6;
+  min-width: 200px;
+">
+  <div id="points" style="
+    margin-bottom: 6px;
+    font-weight: bold;
+    text-shadow: 0 0 5px #00ffcc;
+  ">Points: 0</div>
+
+  <div id="enemy-counter" style="
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: #ccc;
+    font-weight: 500;
+    text-shadow: 0 0 3px #ffffff33;
+  ">
+    Goal: Distroy 20 Asteroids
+  </div>
+
+  <div id="health-bar-container" style="
+    width: 100%;
+    height: 16px;
+    background: #333;
+    border: 1px solid #666;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 6px #000;
+  ">
+    <div id="health-bar" style="
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ff00, #ffff00);
+      transition: width 0.3s ease;
+      border-radius: 8px;
+      box-shadow: 0 0 6px #00ff00aa;
+    "></div>
+  </div>
+</div>
+  </div>
+    <div id="game-over">
+    <p>.𖥔 ݁ ˖🪐.𖥔 ݁ ˖ GAME OVER .𖥔 ݁ ˖🪐.𖥔 ݁ ˖</p>
+    <p id="final-score">Pontuação Final: 0</p>
+    <button onclick="location.reload()">Restart</button>
+  </div>
+
+<div id="pauseMenu" class="pause-overlay">
+  <div class="pause-box">
+    <p class="pause-title">⏸ Jogo em Pausa</p>
+    <div class="pause-buttons">
+      <button onclick="resumeGame()">▶ Retomar</button>
+      <button onclick="returnToMenu()">⏎ Voltar ao Menu</button>
     </div>
   </div>
+</div>
 
   <!-- Game Over -->
-  <div id="game-over" style="position: fixed; top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.85);
-    color: white;
-    padding: 30px;
-    font-size: 24px;
-    display: none;
-    text-align: center;
-    border-radius: 12px;
-    z-index: 1000;">
-    <p>Game Over</p>
-    <p id="final-score">Pontuação final: 0</p>
-    <button onclick="location.reload()" style="margin-top: 15px; padding: 10px 20px; font-size: 18px;">Recomeçar</button>
-  </div>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');
 
-  <!-- Pause Menu -->
-  <div id="pauseMenu" style="position: fixed; top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(0, 0, 0, 0.8);
+  .pause-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
     display: none;
     justify-content: center;
     align-items: center;
+    z-index: 1000;
+  }
+
+  .pause-box {
+    background: rgba(20, 20, 20, 0.95);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    padding: 40px 60px;
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
     color: white;
-    font-size: 2em;
-    z-index: 10;">
-    <div>
-      <p>Jogo em Pausa</p>
-      <button onclick="resumeGame()">Retomar</button>
-      <button onclick="returnToMenu()" style="margin: 10px; padding: 10px 20px;">Voltar ao Menu</button>
-    </div>
-  </div>
+    animation: fadeInPause 0.4s ease-out;
+  }
+
+  .pause-title {
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px white;
+  }
+
+  .pause-buttons button {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-family: 'Orbitron', sans-serif;
+    border-radius: 12px;
+    margin: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .pause-buttons button:hover {
+    background: white;
+    color: black;
+    box-shadow: 0 0 12px white;
+  }
+
+  @keyframes fadeInPause {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+    /* Game Over */
+    #game-over {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(12, 12, 12, 0.95);
+      color: #ffffff;
+      padding: 50px 60px;
+      border-radius: 20px;
+      text-align: center;
+      display: none;
+      z-index: 2000;
+      box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      animation: fadeInUp 0.9s ease;
+    }
+
+    #game-over p {
+      margin: 14px 0;
+    }
+
+    #game-over p:first-child {
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    #final-score {
+      font-size: 1.6rem;
+      color: #ffcb3b;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    #game-over button {
+      padding: 14px 34px;
+      font-size: 1rem;
+      color: white;
+      background: transparent;
+      border: 2px solid white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: 0.3s ease;
+    }
+
+    #game-over button:hover {
+      background: white;
+      color: black;
+      box-shadow: 0 0 18px white;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, calc(-50% + 25px));
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+</style>
 
   <!-- Câmara -->
   <div id="cameraMode" style="
@@ -71,7 +227,7 @@
     letter-spacing: 0.5px;
     font-weight: 500;
     backdrop-filter: blur(4px);">
-    Modo de Câmara: <span id="cameraType">Perspetiva</span>
+    Camera: <span id="cameraType">Perspective</span>
   </div>
 
   <!-- Barra de progresso -->

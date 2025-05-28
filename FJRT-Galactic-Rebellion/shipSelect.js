@@ -120,8 +120,11 @@ function selectShip(shipName) {
   }
   window.selectShip = selectShip;
   
-  window.selectShip = function (shipName) {
-    localStorage.setItem("selectedShip", shipName);
+ window.selectShip = function (shipName) {
+  localStorage.setItem("selectedShip", shipName);
+  startLoading(() => {
     window.location.href = "game.html";
-  };
+  });
+};
+
   
