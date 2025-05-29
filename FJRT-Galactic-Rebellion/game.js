@@ -363,9 +363,9 @@ window.addEventListener('keydown', e => {
       if (cameraModeIndex === 0) {
         cameraLabel.textContent = "Perspective";
       } else if (cameraModeIndex === 1) {
-        cameraLabel.textContent = "Orthographic";
-      } else {
         cameraLabel.textContent = "First Person";
+      } else {
+        cameraLabel.textContent = "Orthographic";
       }
     }
 

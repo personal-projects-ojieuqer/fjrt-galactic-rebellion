@@ -181,7 +181,7 @@ function showVictoryMessage() {
 
     <div class="victory-box">
       <h1>🛸 Victory!</h1>
-      <p>You've destroyed  ${requiredKills} enemy ships!</p>
+      <p>You've destroyed  ${requiredAsteroids} asteroids!</p>
       <div class="victory-buttons">
         <button id="btn-next" class="victory-btn">Continue</button>
         <button id="btn-restart" class="victory-btn">Repeat</button>
@@ -192,7 +192,7 @@ function showVictoryMessage() {
   document.body.appendChild(victoryBox);
 
   // Eventos dos botõessdssd
-  document.getElementById('btn-nexts').onclick = () => {
+  document.getElementById('btn-next').onclick = () => {
     localStorage.setItem('storyLevel', '3'); // ou nível seguinte
     window.location.href = 'story-after.html';
   };
