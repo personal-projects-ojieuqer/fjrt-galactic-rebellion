@@ -175,7 +175,7 @@ function showVictoryMessage() {
 
     <div class="victory-box">
       <h1>🛸 Victory!</h1>
-      <p>You've destroyed  ${requiredKills} enemy ships!</p>
+      <p>You've reached ${requiredPoints} points!</p>
       <div class="victory-buttons">
         <button id="btn-next" class="victory-btn">Continue</button>
         <button id="btn-restart" class="victory-btn">Repeat</button>

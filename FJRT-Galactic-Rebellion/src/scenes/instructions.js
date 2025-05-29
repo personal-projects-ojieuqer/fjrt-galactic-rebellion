@@ -14,9 +14,15 @@ export function showInstrucoes() {
       
       <ul class="instructions-list">
         <li>🚀 <strong>MOVEMENT</strong> – Use W A S D to move</li>
+        <li>⚡ <strong>BOOST</strong> – Hold Shift to increase speed</li>
+        <li>🎥 <strong>CAMERA</strong> – Press C to switch camera modes</li>
+        <li>💡 <strong>AMBIENT LIGHT</strong> – Press I to toggle ambient light</li>
+        <li>💡 <strong>HEMISPHERE LIGHT</strong> – Press L to toggle hemisphere light</li>
+        <li>💡 <strong>DIRECTIONAL LIGHT</strong> – Press O to toggle directional light</li>
+        <li>💡 <strong>POINT LIGHT</strong> – Press P to toggle point light</li>
         <li>🔫 <strong>SHOOT</strong> – Left click or Spacebar</li>
-        <li>⏸️ <strong>PAUSE</strong> – Press Esc</li>
-        <li>💙 <strong>LIFE BAR</strong> – Shown at the bottom</li>
+        <li>⏸️ <strong>PAUSE</strong> – Press Esc to pause the game</li>
+        <li>💙 <strong>LIFE BAR</strong> – Displayed at the bottom</li>
       </ul>
 
       <button id="backBtn" class="back-btn">← Back to Menu</button>

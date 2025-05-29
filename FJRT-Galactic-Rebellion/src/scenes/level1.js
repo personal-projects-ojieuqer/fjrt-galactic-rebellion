@@ -26,7 +26,7 @@ let cameraModeIndex = 0; // 0: Perspetiva, 1: Ortográfica, 2: Primeira Pessoa
 let cameraOffsetByShip = { y: 2.2, z: 7 };
 
 let enemiesDestroyed = 0;
-const requiredKills = 1;
+const requiredKills = 10;
 
 
 const scene = new THREE.Scene();
