@@ -18,38 +18,49 @@ import { PhysicsEngine } from './src/logic/physics.js';
 let ship;
 let asteroids = [], enemyShips = [], shots = [], enemyShots = [], explosions = [];
 let keys = {};
+let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 0;
+const lastShotTimeRef = { value: 0 };
+
 let isFirstPerson = false;
 let cameraModeIndex = 0;
-let isDarkMode = false;
 let cameraOffsetByShip = { y: 2.2, z: 7 };
-const lastShotTimeRef = { value: 0 };
-let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 0;
+let isLightingEnabled = true;
 
 const scene = new THREE.Scene();
 const physicsEngine = new PhysicsEngine(scene);
 const loader = new THREE.TextureLoader();
+let originalBackground = null;
+const originalMaterials = new Map();
+loader.load('./media/textures/space.jpg', texture => {
+  scene.background = texture;
+  originalBackground = texture;
+});
 
-loader.load('./media/textures/space.jpg', texture => scene.background = texture);
-
-const perspectiveCamera = new THREE.PerspectiveCamera(85, window.innerWidth / window.innerHeight, 0.1, 1000);
-perspectiveCamera.position.set(0, 0, 15);
-const thirdPersonCamera = perspectiveCamera.clone();
-const frustumSize = 30;
 const aspect = window.innerWidth / window.innerHeight;
+const frustumSize = 30;
+
+const perspectiveCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
+const thirdPersonCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
 const orthoCamera = new THREE.OrthographicCamera(
-  (-frustumSize * aspect) / 2, (frustumSize * aspect) / 2,
-  frustumSize / 2, -frustumSize / 2, 0.1, 1000
+  (-frustumSize * aspect) / 2,
+  (frustumSize * aspect) / 2,
+  frustumSize / 2,
+  -frustumSize / 2,
+  0.1,
+  1000
 );
+perspectiveCamera.position.set(0, 0, 15);
+thirdPersonCamera.position.set(0, 0, 15);
+orthoCamera.position.set(0, 0, 15);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setClearColor(0x000000);
 document.body.appendChild(renderer.domElement);
 
 const reticle = createReticle();
 scene.add(reticle);
 
-// 🔆 LUZES
+// === LUZES ===
 let ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
 ambientLight.userData.originalIntensity = ambientLight.intensity;
 
@@ -66,166 +77,85 @@ pointLight.userData.originalIntensity = pointLight.intensity;
 
 scene.add(ambientLight, hemisphereLight, directionalLight, pointLight);
 
-// Estados iniciais das luzes
-const luzStates = {
+const lightStates = {
+  ambient: true,
   hemisphere: false,
   directional: false,
-  ambient: true,
   point: false
 };
 
-ambientLight.userData.originalIntensity = ambientLight.intensity;
-hemisphereLight.userData.originalIntensity = hemisphereLight.intensity;
-directionalLight.userData.originalIntensity = directionalLight.intensity;
-pointLight.userData.originalIntensity = pointLight.intensity;
+function updateLightHUD() {
+  const amb = document.getElementById("lightAmbient");
+  const hem = document.getElementById("lightHemisphere");
+  const dir = document.getElementById("lightDirectional");
+  const poi = document.getElementById("lightPoint");
+  if (amb) amb.textContent = `Ambient Light: ${ambientLight.visible ? "On" : "Off"}`;
+  if (hem) hem.textContent = `Hemisphere Light: ${hemisphereLight.visible ? "On" : "Off"}`;
+  if (dir) dir.textContent = `Directional Light: ${directionalLight.visible ? "On" : "Off"}`;
+  if (poi) poi.textContent = `Point Light: ${pointLight.visible ? "On" : "Off"}`;
 
-
-// Define visibilidade inicial
-ambientLight.visible = true;
-hemisphereLight.visible = false;
-directionalLight.visible = false;
-pointLight.visible = false;
-
-// Mapeamento entre luzes, IDs e rótulos
-const luzes = {
-  hemisphere: {
-    obj: hemisphereLight,
-    id: "lightHemisphere",
-    label: "Hemisphere Light"
-  },
-  directional: {
-    obj: directionalLight,
-    id: "lightDirectional",
-    label: "Directional Light"
-  },
-  ambient: {
-    obj: ambientLight,
-    id: "lightAmbient",
-    label: "Ambient Light"
-  },
-  point: {
-    obj: pointLight,
-    id: "lightPoint",
-    label: "Point Light"
-  }
-};
-
-function toggleLuz(tipo) {
-  const luz = luzes[tipo];
-  if (!luz) return;
-
-  const novaVisibilidade = !luz.obj.visible;
-
-  luz.obj.visible = novaVisibilidade;
-  luzStates[tipo] = novaVisibilidade;
-
-  // Corrige intensidade (opcional se usas isso visualmente)
-  luz.obj.intensity = novaVisibilidade ? luz.obj.userData.originalIntensity : 0;
-
-  // Atualiza o HUD
-  const hud = document.getElementById(luz.id);
-  if (hud) {
-    hud.textContent = `${luz.label}: ${novaVisibilidade ? "On" : "Off"}`;
-  }
-
-  // Verifica se todas estão off
-  const tudoOff = Object.values(luzes).every(l => !l.obj.visible);
-  if (tudoOff && !isDarkMode) {
-    escurecerTudo();
-    isDarkMode = true;
-  } else if (!tudoOff && isDarkMode) {
-    restaurarTudo();
-    isDarkMode = false;
-  }
-}
-
-
-// 🧠 Funções escurecer/restaurar
-const originalMaterials = new Map();
-
-function escurecerTudo() {
-  scene.traverse(obj => {
-    if (obj.isMesh && obj.material) {
-      if (!originalMaterials.has(obj.uuid)) {
-        originalMaterials.set(obj.uuid, obj.material.clone());
+  const allOff = !ambientLight.visible && !hemisphereLight.visible && !directionalLight.visible && !pointLight.visible;
+  if (allOff) {
+    scene.background = new THREE.Color(0x000000);
+    scene.traverse(obj => {
+      if (obj.isMesh && obj.material) {
+        if (!originalMaterials.has(obj.uuid)) {
+          originalMaterials.set(obj.uuid, obj.material.clone());
+        }
+        obj.material = obj.material.clone();
+        if (obj.material.color) obj.material.color.set(0x000000);
+        if (obj.material.emissive) obj.material.emissive.set(0x000000);
+        obj.material.emissiveIntensity = 0;
       }
-
-      obj.material = obj.material.clone();
-      if (obj.material.color) obj.material.color.set(0x000000);
-      if (obj.material.emissive) obj.material.emissive.set(0x000000);
-      obj.material.emissiveIntensity = 0;
-    }
-  });
-
-  scene.background = new THREE.Color(0x000000);
-
-  // Apaga TODAS as luzes e atualiza HUD + estados
-  Object.entries(luzes).forEach(([key, l]) => {
-    l.obj.visible = false;
-    l.obj.intensity = 0;
-    luzStates[key] = false;
-
-    const hud = document.getElementById(l.id);
-    if (hud) {
-      hud.textContent = `${l.label}: Off`;
-    }
-  });
+    });
+  } else {
+    if (originalBackground) scene.background = originalBackground;
+    scene.traverse(obj => {
+      if (obj.isMesh && originalMaterials.has(obj.uuid)) {
+        obj.material.dispose();
+        obj.material = originalMaterials.get(obj.uuid).clone();
+      }
+    });
+  }
 }
 
+function toggleLight(type) {
+  const light = {
+    ambient: ambientLight,
+    hemisphere: hemisphereLight,
+    directional: directionalLight,
+    point: pointLight
+  }[type];
 
-
-function restaurarTudo() {
-  scene.traverse(obj => {
-    if (obj.isMesh && originalMaterials.has(obj.uuid)) {
-      obj.material.dispose();
-      obj.material = originalMaterials.get(obj.uuid).clone();
-    }
-  });
-
-  const loader = new THREE.TextureLoader();
-  loader.load('./media/textures/space.jpg', texture => {
-    scene.background = texture;
-  });
-
-  // Só ativa as luzes que estavam ON antes
-  Object.entries(luzes).forEach(([key, l]) => {
-    l.obj.visible = luzStates[key];
-    l.obj.intensity = luzStates[key] ? l.obj.userData.originalIntensity : 0;
-
-    const hud = document.getElementById(l.id);
-    if (hud) {
-      hud.textContent = `${l.label}: ${luzStates[key] ? "On" : "Off"}`;
-    }
-  });
-}
-
-// ✅ Verifica se TODAS as luzes estão off
-function todasLuzesDesligadas() {
-  return !ambientLight.visible && !hemisphereLight.visible && !directionalLight.visible && !pointLight.visible;
-}
-
-function toggleLight(light) {
+  if (!light) return;
   light.visible = !light.visible;
   light.intensity = light.visible ? light.userData.originalIntensity : 0;
-
-  if (todasLuzesDesligadas()) {
-    escurecerTudo();
-    isDarkMode = true;
-  } else if (isDarkMode) {
-    restaurarTudo();
-    isDarkMode = false;
-  }
+  lightStates[type] = light.visible;
+  updateLightHUD();
 }
 
-// 📦 Nave
+function updateCameraHUD() {
+  const cameraLabel = document.getElementById("cameraType");
+  if (!cameraLabel) return;
+  cameraLabel.textContent =
+    cameraModeIndex === 0 ? "Perspective" :
+    cameraModeIndex === 1 ? "Orthographic" :
+    "First Person";
+}
+
 function loadShip(shipName) {
   const loader = new GLTFLoader();
   const modelPath = shipName === 'xwing' ? './media/models/x-wing.glb' : './media/models/falcon.glb';
   loader.load(modelPath, gltf => {
     if (ship) scene.remove(ship);
     ship = gltf.scene;
-    ship.scale.set(shipName === 'xwing' ? 0.1 : 0.008, shipName === 'xwing' ? 0.1 : 0.008, shipName === 'xwing' ? 0.1 : 0.008);
-    cameraOffsetByShip = shipName === 'xwing' ? { y: 2.8, z: 6.2 } : { y: 2.2, z: 7 };
+    if (shipName === 'xwing') {
+      ship.scale.set(0.1, 0.1, 0.1);
+      cameraOffsetByShip = { y: 2.8, z: 6.2 };
+    } else {
+      ship.scale.set(0.008, 0.008, 0.008);
+      cameraOffsetByShip = { y: 2.2, z: 7 };
+    }
     ship.position.set(0, -0.25, 0);
     ship.rotation.set(0, Math.PI, 0);
     scene.add(ship);
@@ -245,16 +175,16 @@ function updateTime() {
 
 function animate() {
   requestAnimationFrame(animate);
+
   if (!ship) return;
-  if (isPaused) return;
 
   if (getHealth() <= 0 && !getIsGameOver()) {
     setIsGameOver(true);
-    const panel = document.getElementById("game-over");
-    const label = document.getElementById("final-score");
-    if (panel && label) {
-      label.textContent = `Pontuação final: ${getPoints()}`;
-      panel.style.display = "block";
+    const gameOverPanel = document.getElementById("game-over");
+    const finalScoreLabel = document.getElementById("final-score");
+    if (gameOverPanel && finalScoreLabel) {
+      finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
+      gameOverPanel.style.display = "block";
     }
   }
 
@@ -262,6 +192,7 @@ function animate() {
 
   updateTime();
   moveShip(ship, keys, 0.25);
+
   asteroidSpawnCooldown--;
   enemySpawnCooldown--;
   enemyShootCooldown--;
@@ -301,9 +232,10 @@ function animate() {
     }
   });
 
-  explosions.forEach((explosion, i) => {
-    explosion.update(0.016);
-    if (explosion.particles.length === 0) explosions.splice(i, 1);
+  const delta = 0.016;
+  explosions.forEach((explosion, index) => {
+    explosion.update(delta);
+    if (explosion.particles.length === 0) explosions.splice(index, 1);
   });
 
   [...asteroids, ...enemyShips].forEach((obj, i, arr) => {
@@ -331,24 +263,34 @@ function animate() {
   });
 
   updateHUD();
-  if (ship && reticle) updateReticlePosition(reticle, ship);
+  if (ship && reticle) {
+    updateReticlePosition(reticle, ship);
+  }
 
   let activeCamera;
+
   if (cameraModeIndex === 2 && ship) {
-    const shipPos = new THREE.Vector3();
-    ship.getWorldPosition(shipPos);
-    const shipDir = new THREE.Vector3();
-    ship.getWorldDirection(shipDir);
-    const camPos = shipPos.clone().add(shipDir.clone().multiplyScalar(-cameraOffsetByShip.z));
-    camPos.y += cameraOffsetByShip.y;
-    perspectiveCamera.position.copy(camPos);
-    perspectiveCamera.lookAt(shipPos.clone().add(shipDir.multiplyScalar(20)));
+    const shipWorldPos = new THREE.Vector3();
+    ship.getWorldPosition(shipWorldPos);
+
+    const shipDirection = new THREE.Vector3();
+    ship.getWorldDirection(shipDirection);
+
+    const cameraPos = shipWorldPos.clone().add(
+      shipDirection.clone().multiplyScalar(-cameraOffsetByShip.z)
+    );
+    cameraPos.y += cameraOffsetByShip.y;
+
+    perspectiveCamera.position.copy(cameraPos);
+    perspectiveCamera.lookAt(shipWorldPos.clone().add(shipDirection.multiplyScalar(20)));
+
     activeCamera = perspectiveCamera;
   } else {
     activeCamera = cameraModeIndex === 0 ? thirdPersonCamera : orthoCamera;
   }
 
   renderer.render(scene, activeCamera);
+
   physicsEngine.update();
 }
 
@@ -357,70 +299,19 @@ window.addEventListener('keydown', e => {
 
   if (e.key.toLowerCase() === 'c') {
     cameraModeIndex = (cameraModeIndex + 1) % 3;
-
-    const cameraLabel = document.getElementById("cameraType");
-    if (cameraLabel) {
-      if (cameraModeIndex === 0) {
-        cameraLabel.textContent = "Perspective";
-      } else if (cameraModeIndex === 1) {
-        cameraLabel.textContent = "First Person";
-      } else {
-        cameraLabel.textContent = "Orthographic";
-      }
-    }
-
     isFirstPerson = cameraModeIndex === 2;
+    updateCameraHUD();
   }
+
+  if (e.key.toLowerCase() === 'l') toggleLight("ambient");
+  if (e.key.toLowerCase() === 'i') toggleLight("hemisphere");
+  if (e.key.toLowerCase() === 'o') toggleLight("directional");
+  if (e.key.toLowerCase() === 'p') toggleLight("point");
 
   if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);
   if (e.key.toLowerCase() === 'shift') setTurboMode(true);
   if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
 });
-
-window.addEventListener('keydown', e => {
-  const key = e.key.toLowerCase();
-  keys[key] = true;
-
-  //if (key === 'k') {
-    //isDarkMode = !isDarkMode;
-    //isDarkMode ? escurecerTudo() : restaurarTudo();
-  //}
-
-  if (key === 'l') {
-    
-    toggleLuz("ambient");
-  }
-  if (key === 'i') {
-    
-    toggleLuz("hemisphere");
-  }
-  if (key === 'o') {
-  
-    toggleLuz("directional");
-  }
-  if (key === 'p') {
-
-    toggleLuz("point");
-  }
-
-  if (key === 'c') {
-    cameraModeIndex = (cameraModeIndex + 1) % 3;
-    isFirstPerson = cameraModeIndex === 2;
-  }
-
-  if (key === 'z') shootSide(ship, scene, shots);
-  if (key === 'shift') setTurboMode(true);
-  if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
-});
-
-function updateLightLabel(label) {
-  const lightLabel = document.getElementById("lightMode");
-  if (!lightLabel) return;
-
-  lightLabel.textContent = `Ligth Mode: ${label}`;
-  lightLabel.style.display = "block";
-
-}
 
 window.addEventListener('keyup', e => {
   keys[e.key.toLowerCase()] = false;
@@ -433,13 +324,47 @@ window.addEventListener('resize', () => {
   thirdPersonCamera.aspect = aspect;
   perspectiveCamera.updateProjectionMatrix();
   thirdPersonCamera.updateProjectionMatrix();
+
   orthoCamera.left = (-frustumSize * aspect) / 2;
   orthoCamera.right = (frustumSize * aspect) / 2;
   orthoCamera.top = frustumSize / 2;
   orthoCamera.bottom = -frustumSize / 2;
   orthoCamera.updateProjectionMatrix();
+
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+// Cria HUD para luzes e câmara
+const lightHUD = document.createElement("div");
+lightHUD.id = "lightHUD";
+lightHUD.style.position = "absolute";
+lightHUD.style.top = "10px";
+lightHUD.style.right = "10px";
+lightHUD.style.padding = "10px";
+lightHUD.style.backgroundColor = "rgba(0, 0, 0, 0.6)";
+lightHUD.style.color = "white";
+lightHUD.style.fontFamily = "monospace";
+lightHUD.style.fontSize = "12px";
+lightHUD.style.borderRadius = "8px";
+lightHUD.style.zIndex = 1000;
+document.body.appendChild(lightHUD);
+
+const cameraHUD = document.createElement("div");
+cameraHUD.id = "cameraType";
+cameraHUD.style.position = "absolute";
+cameraHUD.style.top = "10px";
+cameraHUD.style.left = "10px";
+cameraHUD.style.padding = "10px";
+cameraHUD.style.backgroundColor = "rgba(0, 0, 0, 0.6)";
+cameraHUD.style.color = "white";
+cameraHUD.style.fontFamily = "monospace";
+cameraHUD.style.fontSize = "12px";
+cameraHUD.style.borderRadius = "8px";
+cameraHUD.style.zIndex = 1000;
+document.body.appendChild(cameraHUD);
+
+updateLightHUD();
+updateCameraHUD();
 
 preloadAsteroid();
 preloadEnemyShip();
