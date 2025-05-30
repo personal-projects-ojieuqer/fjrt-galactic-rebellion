@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
   <meta charset="UTF-8" />
-  <title>Galactic Rebellion - Game</title>
+  <title>Galactic Rebellion - Jogo</title>
   <link rel="stylesheet" href="style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap" rel="stylesheet">
   <style>
@@ -19,6 +19,7 @@
       height: 100vh;
     }
 
+    /* HUD */
     #hud {
       position: absolute;
       top: 20px;
@@ -50,6 +51,7 @@
       transition: width 0.3s ease, background 0.3s ease;
     }
 
+    /* hud camaras e luzes */
     .hudBox {
       position: absolute;
       right: 20px;
@@ -63,6 +65,7 @@
       backdrop-filter: blur(4px);
     }
 
+    /* Game Over */
     #game-over {
       position: fixed;
       top: 50%;
@@ -126,67 +129,6 @@
         transform: translate(-50%, -50%);
       }
     }
-
-    .pause-overlay {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(5px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 999;
-    }
-
-    .pause-box {
-      background: rgba(20, 20, 20, 0.9);
-      border: 2px solid rgba(255, 255, 255, 0.2);
-      padding: 40px 60px;
-      border-radius: 16px;
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-      text-align: center;
-      font-family: 'Orbitron', sans-serif;
-      color: white;
-      animation: fadeInPause 0.5s ease;
-    }
-
-    .pause-title {
-      font-size: 2.2rem;
-      margin-bottom: 30px;
-      text-shadow: 0 0 10px white;
-    }
-
-    .pause-buttons button {
-      background: transparent;
-      border: 2px solid white;
-      color: white;
-      padding: 12px 30px;
-      font-size: 1.1rem;
-      font-family: 'Orbitron', sans-serif;
-      border-radius: 12px;
-      margin: 10px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    .pause-buttons button:hover {
-      background: white;
-      color: black;
-      box-shadow: 0 0 12px white;
-    }
-
-    @keyframes fadeInPause {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
   </style>
 </head>
 <body>
@@ -202,50 +144,121 @@
     </div>
   </div>
 
-  <!-- Camera and Lights HUD -->
+  <!-- Modo de Câmara -->
   <div id="cameraMode" class="hudBox" style="top: 20px;">
-    Camera Mode: <span id="cameraType">Perspective</span>
+    Camara Mode: <span id="cameraType">Perspective</span>
   </div>
-  <div id="lightHemisphere" class="hudBox" style="top:70px;">
+   <div id="lightHemisphere" class="hudBox" style="top:70px;">
     Hemisphere Light: Off
-  </div>
-  <div id="lightDirectional" class="hudBox" style="top:120px;">
+  </div> 
+    <div id="lightDirectional" class="hudBox" style="top:120px;">
     Directional Light: Off
   </div>
   <div id="lightAmbient" class="hudBox" style="top:170px;">
-    Ambient Light: On
+    Ambient Light : On
   </div>
   <div id="lightPoint" class="hudBox" style="top:220px;">
     Point Light: Off
   </div>
-
-  <!-- Game Over Screen -->
+  <!-- Tela de Game Over -->
   <div id="game-over">
     <p>.𖥔 ݁ ˖🪐.𖥔 ݁ ˖ GAME OVER .𖥔 ݁ ˖🪐.𖥔 ݁ ˖</p>
-    <p id="final-score">Final Score: 0</p>
+    <p id="final-score">Pontuação Final: 0</p>
     <button onclick="location.reload()">Restart</button>
   </div>
 
-  <!-- Pause Menu -->
-  <div id="pauseMenu" class="pause-overlay">
-    <div class="pause-box">
-      <p class="pause-title">⏸ Game Paused</p>
-      <div class="pause-buttons">
-        <button onclick="resumeGame()">▶ Resume</button>
-        <button onclick="returnToMenuFreeMode()">⏎ Back to Menu</button>
-      </div>
+<!-- Menu de Pausa -->
+<div id="pauseMenu" class="pause-overlay">
+  <div class="pause-box">
+    <p class="pause-title">⏸ Game Paused</p>
+    <div class="pause-buttons">
+      <button onclick="resumeGame()">▶ Resume</button>
+      <button onclick="returnToMenuFreeMode()">⏎ Back to Menu</button>
     </div>
   </div>
+</div>
+
+<style>
+  .pause-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+
+  .pause-box {
+    background: rgba(20, 20, 20, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    padding: 40px 60px;
+    border-radius: 16px;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    color: white;
+    animation: fadeInPause 0.5s ease;
+  }
+
+  .pause-title {
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    text-shadow: 0 0 10px white;
+  }
+
+  .pause-buttons button {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-family: 'Orbitron', sans-serif;
+    border-radius: 12px;
+    margin: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .pause-buttons button:hover {
+    background: white;
+    color: black;
+    box-shadow: 0 0 12px white;
+  }
+
+  @keyframes fadeInPause {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
 
   <script type="module" src="./game.js"></script>
   <script src="./src/scenes/pauseMenu.js"></script>
   <script>
-    function showGameOver(finalPoints) {
-      document.getElementById('final-score').innerText = `Final Score: ${finalPoints}`;
-      document.getElementById('game-over').style.display = 'block';
-      document.getElementById('hud').style.opacity = '0';
-    }
-  </script>
+
+      // Mostrar Game Over
+      function showGameOver(finalPoints) {
+        document.getElementById('final-score').innerText = `Final Score: ${finalPoints}`;
+        document.getElementById('game-over').style.display = 'block';
+
+        // Desaparecer HUD
+        const hud = document.getElementById('hud');
+        hud.style.opacity = '0';
+        
+        const cameraModePanel = document.getElementById("cameraMode");
+        hud.style.opacity = '0';
+      }
+    </script>
 
 </body>
 </html>
