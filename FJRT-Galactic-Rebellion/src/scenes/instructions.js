@@ -21,6 +21,7 @@ export function showInstrucoes() {
         <li>💡 <strong>DIRECTIONAL LIGHT</strong> – Press O to toggle directional light</li>
         <li>💡 <strong>POINT LIGHT</strong> – Press P to toggle point light</li>
         <li>🔫 <strong>SHOOT</strong> – Left click or Spacebar</li>
+        <li>💣 <strong>DIFERENT SHOOT</strong> – Press Z to for a diferent shoot</li>
         <li>⏸️ <strong>PAUSE</strong> – Press Esc to pause the game</li>
         <li>💙 <strong>LIFE BAR</strong> – Displayed at the bottom</li>
       </ul>
