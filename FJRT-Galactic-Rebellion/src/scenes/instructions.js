@@ -44,16 +44,18 @@ export function showInstrucoes() {
 
 }
 
-// ✅ Estilos aplicados dinamicamente
+// Estilos aplicados dinamicamente
 function applyInstructionStyles() {
   const style = document.createElement('style');
   style.textContent = `
     .instructions-wrapper {
-      text-align: center;
-      max-width: 800px;
-      margin: 0 auto;
-      animation: fadeInUp 1s ease;
-    }
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+  transform: translateY(-40px);
+  animation: fadeInUp 1s ease;
+}
+
 
     .instructions-title {
       font-family: 'Orbitron', sans-serif;
