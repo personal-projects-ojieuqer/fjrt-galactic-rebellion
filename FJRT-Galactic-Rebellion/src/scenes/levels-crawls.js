@@ -156,15 +156,15 @@ to the galaxy...`
     sound.setVolume(0.5);
 
     const context = THREE.AudioContext.getContext?.() || sound.context;
-    const resumeContext = () => {
-      if (context && context.state === 'suspended') {
-        context.resume();
-      }
-      sound.play();
-    };
 
-    window.addEventListener('click', resumeContext, { once: true });
-    window.addEventListener('keydown', resumeContext, { once: true });
+    if (context && context.state === 'suspended') {
+      context.resume().then(() => {
+        sound.play();
+      });
+    } else {
+      sound.play();
+}
+
   });
 
   window.addEventListener('resize', onResize);
