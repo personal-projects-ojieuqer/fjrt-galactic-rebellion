@@ -74,28 +74,32 @@
   <div id="loading-bar"></div>
 
   <script>
+    // Mapeamento: quantas imagens cada nível tem na fase "before"
     const storyManifest = {
       "1": { "before": 7 },
       "2": { "before": 6 },
       "3": { "before": 2 }
     };
 
+    // Obtém o nível atual armazenado (ou assume 1 por padrão)
     const level = localStorage.getItem('storyLevel') || "1";
     const totalImages = storyManifest[level]?.before || 1;
-    let currentIndex = 1;
-    let isAnimating = false;
+    let currentIndex = 1; // Começa na primeira imagem
+    let isAnimating = false;  // Flag para evitar duplo clique
 
     const img = document.getElementById('story-image');
     const loadingBar = document.getElementById('loading-bar');
 
+    // Devolve o caminho da imagem atual
     function getImagePath(index) {
       return `src/scenes/story/level${level}/before/img${index}.png`;
     }
 
+    // Avança para a próxima imagem ou para o jogo
     function nextImage() {
       if (isAnimating) return;
 
-      // Fim da história
+      // Se chegou à última imagem, inicia transição para o nível
       if (currentIndex >= totalImages) {
         console.log("Fim das imagens BEFORE.");
 
@@ -104,17 +108,19 @@
         void loadingBar.offsetWidth;
         loadingBar.style.width = '100%';
 
+        // Redireciona para o HTML do nível correspondente após 1.5s
         setTimeout(() => {
           window.location.href = `level${level}.html`;
         }, 1500);
         return;
       }
 
+      // Animação de transição de imagem
       isAnimating = true;
-
       img.style.opacity = 0;
       img.style.transform = 'translateX(-30px)';
 
+      // Após animação de saída, muda a imagem
       setTimeout(() => {
         currentIndex++;
         img.src = getImagePath(currentIndex);
@@ -123,15 +129,18 @@
         img.style.opacity = 0;
         void img.offsetWidth;
 
+        // Animação de entrada
         img.style.opacity = 1;
         img.style.transform = 'translateX(0)';
 
+        // Liberta o bloqueio após animação
         setTimeout(() => {
           isAnimating = false;
         }, 600);
       }, 600);
     }
 
+    // Avança manualmente
     function next() {
       nextImage();
     }

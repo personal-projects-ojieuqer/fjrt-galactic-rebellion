@@ -106,7 +106,7 @@ function updateTime() {
   }
   incrementGameTime();
 }
-
+//Ativa o setIsGameOver (dentro do html, tem os botões)
 function showVictoryMessage() {
   setIsGameOver(true);
 
@@ -179,6 +179,7 @@ function showVictoryMessage() {
       }
     </style>
 
+    
     <div class="victory-box">
       <h1>🛸 Victory!</h1>
       <p>You've destroyed  ${requiredKills} enemy ships!</p>
@@ -188,15 +189,14 @@ function showVictoryMessage() {
       </div>
     </div>
   `;
-
   document.body.appendChild(victoryBox);
 
-  // Eventos dos botõessdssd
+  //Quando o nivel termina e queremos passar ao nivel seguinte, ele encaminha para a história
   document.getElementById('btn-next').onclick = () => {
     localStorage.setItem('storyLevel', '1'); // ou nível seguinte
     window.location.href = 'story-after.html';
   };
-
+  //Recomeça o nível atual
   document.getElementById('btn-restart').onclick = () => {
     window.location.reload();
   };
@@ -263,6 +263,7 @@ function animate() {
   const value = type === 'enemy' ? 50 : 30;
   addPoints(value * getCombo());
 
+  //Quanto todas as naves enimigas forem destruídas , passa para a função de victory (linha 109)
   if (type === 'enemy') {
     enemiesDestroyed++;
     updateProgressBar();

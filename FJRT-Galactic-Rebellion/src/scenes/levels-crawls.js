@@ -4,36 +4,40 @@ let scene, camera, renderer;
 let scrollText, texture, sound;
 let finishedCallback = null;
 
-const crawlDuration = 30;  // segundos
+const crawlDuration = 30;  // Duração do Crawl 
 let startTime = null;
 
+// Função principal exportada para iniciar o crawl
 export function startCrawl(container, sharedListener, onFinish) {
   console.log("Crawl iniciado!");
-  finishedCallback = onFinish;
+  finishedCallback = onFinish; // Guarda callback para ser chamado no fim
 
+   // Cria a cena
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x000000);
+  scene.background = new THREE.Color(0x000000); // Fundo preto (espaço)
 
-  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000);
-  camera.position.set(0, 10, 100);
-  camera.rotation.x = -0.35;
+  // Define a câmara com perspetiva
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1, 2000); 
+  camera.position.set(0, 10, 100); // Posição da câmara
+  camera.rotation.x = -0.35;  // Inclinação para ver o texto a subir
 
+  // Renderer WebGL
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  container.innerHTML = '';
-  container.appendChild(renderer.domElement);
+  container.innerHTML = '';    // Limpa conteúdo anterior do container
+  container.appendChild(renderer.domElement); // Adiciona canvas ao container
 
-  // Estrelas
+  // Gera Estrelas de forma aleatória
   const starsGeometry = new THREE.BufferGeometry();
   const positions = [];
   for (let i = 0; i < 1000; i++) {
-    positions.push((Math.random() - 0.5) * 1000);
-    positions.push((Math.random() - 0.5) * 1000);
-    positions.push(-Math.random() * 1000);
+    positions.push((Math.random() - 0.5) * 1000); // x
+    positions.push((Math.random() - 0.5) * 1000); // y
+    positions.push(-Math.random() * 1000);  // z (profundidade)
   }
   starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff });
-  scene.add(new THREE.Points(starsGeometry, starsMaterial));
+  scene.add(new THREE.Points(starsGeometry, starsMaterial));  // Adiciona ao fundo
 
   // Crawl Texts por nível
   const crawlTexts = {
@@ -118,10 +122,11 @@ struggling to restore freedom
 to the galaxy...`
   };
 
+  //Obtem o nivel atual
   const storyLevel = localStorage.getItem('storyLevel') || "1";
   const crawlText = crawlTexts[storyLevel] || crawlTexts["1"];
 
-  // Texto no canvas
+  // Cria um canvas parade desenhar o texto do craw
   const canvas = document.createElement('canvas');
   canvas.width = 2500;
   canvas.height = 6000;
@@ -130,16 +135,19 @@ to the galaxy...`
   ctx.fillStyle = 'yellow';
   ctx.textAlign = 'center';
 
+  // Escreve cada linha do texto no canvas
   crawlText.split('\n').forEach((line, i) => {
     ctx.fillText(line.trim(), canvas.width / 2, 100 + i * 80);
   });
 
+  // Cria uma textura a partir do canvas
   texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.ClampToEdgeWrapping;
   texture.wrapT = THREE.ClampToEdgeWrapping;
   texture.offset.y = 1;  // começa no fim (fora do ecrã)
   texture.repeat.y = 1;  // normal (não espelhar)
 
+  // Cria plano com o texto como textura
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
   const geometry = new THREE.PlaneGeometry(250, 350);
   scrollText = new THREE.Mesh(geometry, material);
@@ -147,16 +155,16 @@ to the galaxy...`
   scrollText.rotation.x = -0.9;
   scene.add(scrollText);
 
-  // Som
+  // Som ambiente de star wars
   sound = new THREE.Audio(sharedListener);
   const loader = new THREE.AudioLoader();
   loader.load('./media/audio/starwars-sound.mp3', (buffer) => {
     sound.setBuffer(buffer);
-    sound.setLoop(false);
-    sound.setVolume(0.5);
+    sound.setLoop(false); //Toca so 1x
+    sound.setVolume(0.5); //volume médio
 
+    // Trata do desbloqueio do contexto de áudio (caso esteja suspenso)
     const context = THREE.AudioContext.getContext?.() || sound.context;
-
     if (context && context.state === 'suspended') {
       context.resume().then(() => {
         sound.play();
@@ -166,42 +174,47 @@ to the galaxy...`
 }
 
   });
-
+  // Responsivo ao redimensionar janela
   window.addEventListener('resize', onResize);
+
+  // Começa a animação
   requestAnimationFrame(animate);
 }
-
+// Deslocamento inicial da textura (posição y)
 const offsetStart = 0.85;  
 
+// Função de animação do texto
 function animate(timestamp) {
   if (!startTime) startTime = timestamp;
 
-  const elapsed = (timestamp - startTime) / 1000;
-  const progress = Math.min(elapsed / crawlDuration, 1);
+  const elapsed = (timestamp - startTime) / 1000;  // Tempo passado em segundos
+  const progress = Math.min(elapsed / crawlDuration, 1);  // Progresso [0,1]
 
-  texture.offset.y = offsetStart - progress * offsetStart;
+  texture.offset.y = offsetStart - progress * offsetStart;  // Move o texto
 
   if (progress >= 1) {
-    endCrawl();
+    endCrawl();   // Termina o crawl se chegou ao fim
     return;
   }
 
-  renderer.render(scene, camera);
-  requestAnimationFrame(animate);
+  renderer.render(scene, camera);  // Renderiza a cena
+  requestAnimationFrame(animate);  // Próximo frame
 }
 
+// Atualiza câmara e renderer no redimensionamento da janela
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 
+// Função chamada no fim do crawl
 function endCrawl() {
-  renderer.dispose();
-  scene.clear();
-  renderer.domElement.remove();
+  renderer.dispose(); // Libera recursos do renderer
+  scene.clear();  // Limpa a cena
+  renderer.domElement.remove();  // Remove canvas do DOM
 
   if (finishedCallback) {
-    finishedCallback();
+    finishedCallback();   // Chama o callback de conclusão (vai para imagens)
   }
 }
