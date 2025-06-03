@@ -9,8 +9,8 @@ export class Asteroide {
     const loader = new THREE.TextureLoader();
     const texture = loader.load(texturePath);
 
-    const radius = 0.8;
-    const geometry = new THREE.SphereGeometry(radius, 48, 48);
+    const radius = 0.8;  //raio 
+    const geometry = new THREE.SphereGeometry(radius, 48, 48); //geometria e segmentos
     const posAttr = geometry.attributes.position;
 
     for (let i = 0; i < posAttr.count; i++) {
@@ -18,7 +18,7 @@ export class Asteroide {
       const y = posAttr.getY(i);
       const z = posAttr.getZ(i);
       const dir = new THREE.Vector3(x, y, z).normalize();
-      const deform = 0.95 + Math.random() * 0.1;
+      const deform = 0.95 + Math.random() * 0.1;  //deformação
       posAttr.setXYZ(i, dir.x * radius * deform, dir.y * radius * deform, dir.z * radius * deform);
     }
 

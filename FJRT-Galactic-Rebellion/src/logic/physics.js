@@ -18,7 +18,7 @@ explode(position, count = 10) {
         //tamanho
       const fragmentSize = Math.random() * 0.4 + 0.6; //tamanho entre 0.6 e 1.0
     
-      const isSphere = Math.random() < 0.5;    
+      const isSphere = Math.random() < 0.5;    //probabilidade de ser esfera ou cubo
       
       let geometry,shape;
 
@@ -49,7 +49,7 @@ explode(position, count = 10) {
       // Impulso aleatório
       const force = new CANNON.Vec3(
         (Math.random() - 0.5) * 8,
-        (Math.random() - 0.5) * 8,
+        (Math.random() - 0.5) * 8,    //força impulso 
         (Math.random() - 0.5) * 8
       );
       body.velocity = force;
@@ -57,7 +57,7 @@ explode(position, count = 10) {
       this.world.addBody(body);
       this.fragments.push({ mesh, body });
 
-      // Remove fragmento após 5 segundos
+      // Remove fragmento após 4 segundos
       setTimeout(() => {
         this.scene.remove(mesh);
         this.world.removeBody(body);

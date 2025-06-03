@@ -29,7 +29,7 @@ export class Explosion {
       mesh.position.copy(position);
 
       mesh.userData.velocity = new THREE.Vector3(
-        (Math.random() - 0.5) * 1,
+        (Math.random() - 0.5) * 1,  //raio de dispersão
         (Math.random() - 0.5) * 1,
         (Math.random() - 0.5) * 1
       );
@@ -38,7 +38,7 @@ export class Explosion {
       this.particles.push(mesh);
     }
 
-    // Núcleo escuro no centro
+    // Núcleo escuro centro
     const darkCoreGeo = new THREE.SphereGeometry(0.15, 16, 16);
     const darkCoreMat = new THREE.MeshStandardMaterial({
       color: 0x220000,
@@ -72,7 +72,7 @@ export class Explosion {
   update(delta) {
     for (const p of this.particles) {
       p.position.addScaledVector(p.userData.velocity || new THREE.Vector3(), delta);
-      p.material.opacity -= delta * 0.7;
+      p.material.opacity -= delta * 0.7;   //duração explosao
     }
 
     this.particles = this.particles.filter(p => p.material.opacity > 0);
