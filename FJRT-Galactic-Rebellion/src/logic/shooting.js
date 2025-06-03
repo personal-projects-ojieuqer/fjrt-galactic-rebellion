@@ -29,6 +29,7 @@ export function shoot(ship, scene, shots, lastShotTimeRef) {
   new Audio('./media/audio/laser-312360.mp3').play();
 }
 
+//É O DISPARO NO Z 
 export function shootSide(ship, scene, shots) {
   if (!ship) return;
   const offset = 0.5;

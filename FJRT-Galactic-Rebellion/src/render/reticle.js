@@ -4,7 +4,7 @@ import * as THREE from '../../libs/three.module.js';
 export function createReticle() {
   const geometry = new THREE.RingGeometry(0.25, 0.35, 32);
   const material = new THREE.MeshBasicMaterial({
-    color: 0xff00ff,
+    color: 0xff00ff, // Cor da mira
     side: THREE.DoubleSide,
     depthTest: false
   });
@@ -21,7 +21,7 @@ export function updateReticlePosition(reticle, ship) {
 
   //Mediante a nave, a posição da mira é ajustada
   const shipType = localStorage.getItem("selectedShip");
-  const offsetDistance = shipType === "starfighter" ? 30 : 10; 
+  const offsetDistance = shipType === "starfighter" ? 30 : 10; //se for a starfighter fica 30 unidaades na frente e 10 na outra
 
   const shipWorldPos = new THREE.Vector3();
   ship.getWorldPosition(shipWorldPos);
