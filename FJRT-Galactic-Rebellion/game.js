@@ -1,46 +1,57 @@
-import * as THREE from './libs/three.module.js';
-import { GLTFLoader } from './libs/GLTFLoader.js';
-import { preloadAsteroid, preloadEnemyShip } from './src/logic/preload.js';
-import { spawnAsteroid, spawnEnemy } from './src/logic/spawn.js';
-import { shoot, shootSide, shootEnemy } from './src/logic/shooting.js';
-import { applyAimAssist } from './src/logic/aimAssist.js';
-import { checkCollisions } from './src/logic/collisions.js';
-import { moveShip } from './src/controls/movement.js';
-import { updateHUD } from './src/hud/hud.js';
+// === IMPORTAÇÃO DE BIBLIOTECAS NECESSÁRIAS ===
+import * as THREE from './libs/three.module.js'; // Biblioteca principal para renderização 3D
+import { GLTFLoader } from './libs/GLTFLoader.js'; // Carregamento de modelos .glb
+import { preloadAsteroid, preloadEnemyShip } from './src/logic/preload.js'; // Pré-carregamento de modelos
+import { spawnAsteroid, spawnEnemy } from './src/logic/spawn.js'; // Geração de asteroides e inimigos
+import { shoot, shootSide, shootEnemy } from './src/logic/shooting.js'; // Funções de disparo
+import { applyAimAssist } from './src/logic/aimAssist.js'; // Assistência à mira
+import { checkCollisions } from './src/logic/collisions.js'; // Verificação de colisões
+import { moveShip } from './src/controls/movement.js'; // Movimento da nave
+import { updateHUD } from './src/hud/hud.js'; // Atualização do HUD
 import {
   damage, addPoints, incrementCombo, setLastHitTime, getHealth,
   setCombo, getCombo, getLastHitTime, incrementGameTime, getIsGameOver,
   setIsGameOver, setTurboMode, getPoints
-} from './src/core/gameState.js';
-import { createReticle, updateReticlePosition } from './src/render/reticle.js';
-import { PhysicsEngine } from './src/logic/physics.js';
+} from './src/core/gameState.js'; // Estado do jogo (vida, pontuação, combos)
+import { createReticle, updateReticlePosition } from './src/render/reticle.js'; // Mira
+import { PhysicsEngine } from './src/logic/physics.js'; // Física básica personalizada
 
+// === VARIÁVEIS PRINCIPAIS DO JOGO ===
 let ship;
 let asteroids = [], enemyShips = [], shots = [], enemyShots = [], explosions = [];
-let keys = {};
+let keys = {}; // Teclas pressionadas
 let asteroidSpawnCooldown = 200, enemySpawnCooldown = 300, enemyShootCooldown = 0;
-const lastShotTimeRef = { value: 0 };
+const lastShotTimeRef = { value: 0 }; // Referência temporal para evitar spam de tiros
 
-let isFirstPerson = false;
-let cameraModeIndex = 0;
-let cameraOffsetByShip = { y: 2.2, z: 7 };
-let isLightingEnabled = true;
+let isFirstPerson = false; // Modo primeira pessoa
+let cameraModeIndex = 0; // 0: terceira pessoa, 1: ortográfica, 2: primeira pessoa
+let cameraOffsetByShip = { y: 2.2, z: 7 }; // Posição da câmara em relação à nave
+let isLightingEnabled = true; // Indica se a iluminação está ativa
 
-const scene = new THREE.Scene();
-const physicsEngine = new PhysicsEngine(scene);
+// === CRIAÇÃO DA CENA E CÂMARAS ===
+const scene = new THREE.Scene(); // Cena 3D
+const physicsEngine = new PhysicsEngine(scene); // Instância do motor de física personalizado
 const loader = new THREE.TextureLoader();
-let originalBackground = null;
-const originalMaterials = new Map();
+let originalBackground = null; // Para restaurar fundo no modo escuro
+const originalMaterials = new Map(); // Guardar materiais originais 
+
+// Carrega a textura de fundo (espaço)
 loader.load('./media/textures/space.jpg', texture => {
   scene.background = texture;
   originalBackground = texture;
 });
 
 const aspect = window.innerWidth / window.innerHeight;
-const frustumSize = 30;
+const frustumSize = 30; // Tamanho da "janela" da câmara ortográfica
 
-const perspectiveCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
+// === CÂMARAS ===
+// Perspetiva (semelhante à visão humana, objetos mais distantes parecem menores)
+const perspectiveCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000); // Campo de visão = 85°
+
+// Terceira pessoa, mesma lógica da perspetiva
 const thirdPersonCamera = new THREE.PerspectiveCamera(85, aspect, 0.1, 1000);
+
+// Ortográfica (sem perspetiva, objetos têm o mesmo tamanho, útil para prints e visão técnica)
 const orthoCamera = new THREE.OrthographicCamera(
   (-frustumSize * aspect) / 2,
   (frustumSize * aspect) / 2,
@@ -49,34 +60,43 @@ const orthoCamera = new THREE.OrthographicCamera(
   0.1,
   1000
 );
+
+// Posições iniciais das câmaras
 perspectiveCamera.position.set(0, 0, 15);
 thirdPersonCamera.position.set(0, 0, 15);
 orthoCamera.position.set(0, 0, 15);
 
+// === RENDERER ===
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
+// === CRIAÇÃO DA MIRA ===
 const reticle = createReticle();
 scene.add(reticle);
 
 // === LUZES ===
+// AmbientLight: luz geral na cena
 let ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
 ambientLight.userData.originalIntensity = ambientLight.intensity;
 
+// HemisphereLight: simula luz do céu e chão
 let hemisphereLight = new THREE.HemisphereLight(0x88ccff, 0x333333, 0.3);
 hemisphereLight.userData.originalIntensity = hemisphereLight.intensity;
 
+// DirectionalLight: luz como a do sol (com direção)
 let directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
 directionalLight.position.set(5, 10, 7.5);
 directionalLight.userData.originalIntensity = directionalLight.intensity;
 
+// PointLight: emite luz para todas as direções a partir de um ponto
 let pointLight = new THREE.PointLight(0xffffff, 1.2);
 pointLight.position.set(0, 2, 15);
 pointLight.userData.originalIntensity = pointLight.intensity;
 
 scene.add(ambientLight, hemisphereLight, directionalLight, pointLight);
 
+// Estados das luzes (para atualizar HUD e restaurar visibilidade)
 const lightStates = {
   ambient: true,
   hemisphere: false,
@@ -84,6 +104,7 @@ const lightStates = {
   point: false
 };
 
+// Atualiza o HUD das luzes com estado atual
 function updateLightHUD() {
   const amb = document.getElementById("lightAmbient");
   const hem = document.getElementById("lightHemisphere");
@@ -119,6 +140,7 @@ function updateLightHUD() {
   }
 }
 
+// Função para ativar ou desativar uma luz específica (ambient, hemisphere, directional, point)
 function toggleLight(type) {
   const light = {
     ambient: ambientLight,
@@ -127,28 +149,31 @@ function toggleLight(type) {
     point: pointLight
   }[type];
 
-  if (!light) return;
-  light.visible = !light.visible;
-  light.intensity = light.visible ? light.userData.originalIntensity : 0;
+  if (!light) return; // Se não encontrar a luz, sai
+  light.visible = !light.visible; // Alterna visibilidade
+  light.intensity = light.visible ? light.userData.originalIntensity : 0; // Se visível, mantém intensidade original, senão zera
   lightStates[type] = light.visible;
-  updateLightHUD();
+  updateLightHUD(); // Atualiza o painel que mostra estado das luzes
 }
 
+// Atualiza o HUD que mostra o tipo de câmara atual
 function updateCameraHUD() {
   const cameraLabel = document.getElementById("cameraType");
   if (!cameraLabel) return;
   cameraLabel.textContent =
     cameraModeIndex === 0 ? "Perspective" :
     cameraModeIndex === 1 ? "Orthographic" :
-    "First Person";
+    "First Person"; // Atualiza o texto com o nome da câmara
 }
 
+// Função que carrega a nave escolhida pelo jogador (X-Wing ou Falcon)
 function loadShip(shipName) {
   const loader = new GLTFLoader();
   const modelPath = shipName === 'xwing' ? './media/models/x-wing.glb' : './media/models/falcon.glb';
   loader.load(modelPath, gltf => {
-    if (ship) scene.remove(ship);
+    if (ship) scene.remove(ship); // Remove nave antiga se existir
     ship = gltf.scene;
+    // Define escala e offset de câmara com base no modelo
     if (shipName === 'xwing') {
       ship.scale.set(0.1, 0.1, 0.1);
       cameraOffsetByShip = { y: 2.8, z: 6.2 };
@@ -158,45 +183,50 @@ function loadShip(shipName) {
     }
     ship.position.set(0, -0.25, 0);
     ship.rotation.set(0, Math.PI, 0);
-    scene.add(ship);
+    scene.add(ship); // Adiciona nave à cena
   });
 }
 
+// Carrega a nave escolhida (guardada em localStorage)
 const selectedShip = localStorage.getItem("selectedShip");
 if (selectedShip) loadShip(selectedShip);
 
+// Atualiza o tempo de combo (reinicia combo se passar 3s sem destruir inimigo)
 function updateTime() {
   if (getCombo() > 1 && (Date.now() - getLastHitTime() > 3000)) {
     setCombo(1);
     setLastHitTime(0);
   }
-  incrementGameTime();
+  incrementGameTime(); // Avança o tempo do jogo
 }
 
+// Função principal do jogo que é chamada a cada frame (animação contínua)
 function animate() {
   requestAnimationFrame(animate);
 
   if (!ship) return;
 
+  // Verifica fim de jogo (vida a 0)
   if (getHealth() <= 0 && !getIsGameOver()) {
     setIsGameOver(true);
     const gameOverPanel = document.getElementById("game-over");
     const finalScoreLabel = document.getElementById("final-score");
     if (gameOverPanel && finalScoreLabel) {
       finalScoreLabel.textContent = `Pontuação final: ${getPoints()}`;
-      gameOverPanel.style.display = "block";
+      gameOverPanel.style.display = "block"; // Mostra painel de fim de jogo
     }
   }
 
   if (getIsGameOver()) return;
 
-  updateTime();
-  moveShip(ship, keys, 0.25);
+  updateTime(); // Atualiza lógica de tempo/combo
+  moveShip(ship, keys, 0.25); // Move a nave com base nas teclas
 
   asteroidSpawnCooldown--;
   enemySpawnCooldown--;
   enemyShootCooldown--;
 
+  // Cria asteroides e inimigos se estiver na hora
   if (asteroidSpawnCooldown <= 0 && asteroids.length < 10) {
     spawnAsteroid(asteroids, scene);
     asteroidSpawnCooldown = 150;
@@ -212,8 +242,10 @@ function animate() {
     enemyShootCooldown = 90;
   }
 
+  // Aplica mira automática
   applyAimAssist(shots, [...enemyShips, ...asteroids]);
 
+  // Verifica colisões e aplica lógica de pontuação, dano, etc
   checkCollisions({
     ship,
     asteroids,
@@ -232,12 +264,14 @@ function animate() {
     }
   });
 
+  // Atualiza partículas de explosão
   const delta = 0.016;
   explosions.forEach((explosion, index) => {
     explosion.update(delta);
     if (explosion.particles.length === 0) explosions.splice(index, 1);
   });
 
+  // Move asteroides e inimigos (e remove os que saem da cena)
   [...asteroids, ...enemyShips].forEach((obj, i, arr) => {
     obj.position.z += 0.01;
     if (obj.position.z > 20) {
@@ -246,6 +280,7 @@ function animate() {
     }
   });
 
+  // Move os tiros do jogador
   shots.forEach((shot, i) => {
     shot.position.z -= 0.4;
     if (shot.position.z < -50) {
@@ -254,6 +289,7 @@ function animate() {
     }
   });
 
+  // Move os tiros inimigos
   enemyShots.forEach((shot, i) => {
     shot.position.add(shot.userData.velocity || new THREE.Vector3(0, 0, 0.2));
     if (shot.position.z < -50 || shot.position.z > 50) {
@@ -262,12 +298,17 @@ function animate() {
     }
   });
 
-  updateHUD();
+  updateHUD(); // Atualiza interface
   if (ship && reticle) {
-    updateReticlePosition(reticle, ship);
+    updateReticlePosition(reticle, ship); // Atualiza mira
   }
 
   let activeCamera;
+
+  // Câmaras:
+  // 0 - Terceira pessoa (atrás da nave)
+  // 1 - Ortográfica (vista de cima)
+  // 2 - Primeira pessoa (na frente da nave)
 
   if (cameraModeIndex === 2 && ship) {
     const shipWorldPos = new THREE.Vector3();
@@ -289,28 +330,30 @@ function animate() {
     activeCamera = cameraModeIndex === 0 ? thirdPersonCamera : orthoCamera;
   }
 
-  renderer.render(scene, activeCamera);
+  renderer.render(scene, activeCamera); // Renderiza cena com a câmara atual
 
-  physicsEngine.update();
+  physicsEngine.update(); // Atualiza física
 }
 
+// Detecção de teclas para interação com a cena
 window.addEventListener('keydown', e => {
   keys[e.key.toLowerCase()] = true;
 
   if (e.key.toLowerCase() === 'c') {
     cameraModeIndex = (cameraModeIndex + 1) % 3;
     isFirstPerson = cameraModeIndex === 2;
-    updateCameraHUD();
+    updateCameraHUD(); // Troca de câmara
   }
 
+  // Controlos de luzes
   if (e.key.toLowerCase() === 'l') toggleLight("ambient");
   if (e.key.toLowerCase() === 'i') toggleLight("hemisphere");
   if (e.key.toLowerCase() === 'o') toggleLight("directional");
   if (e.key.toLowerCase() === 'p') toggleLight("point");
 
-  if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots);
-  if (e.key.toLowerCase() === 'shift') setTurboMode(true);
-  if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef);
+  if (e.key.toLowerCase() === 'z') shootSide(ship, scene, shots); // Disparo lateral
+  if (e.key.toLowerCase() === 'shift') setTurboMode(true); // Ativa turbo
+  if (e.code === 'Space') shoot(ship, scene, shots, lastShotTimeRef); // Disparo normal
 });
 
 window.addEventListener('keyup', e => {
@@ -318,6 +361,7 @@ window.addEventListener('keyup', e => {
   if (e.key.toLowerCase() === 'shift') setTurboMode(false);
 });
 
+// Ajusta câmaras ao tamanho da janela
 window.addEventListener('resize', () => {
   const aspect = window.innerWidth / window.innerHeight;
   perspectiveCamera.aspect = aspect;
@@ -334,7 +378,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Cria HUD para luzes e câmara
+// HUDs para mostrar estado das luzes e tipo de câmara
 const lightHUD = document.createElement("div");
 lightHUD.id = "lightHUD";
 lightHUD.style.position = "absolute";

@@ -76,7 +76,7 @@ function updateProgressBar() {
 function updateAsteroidCounter() {
   const counter = document.getElementById('enemy-counter');
   if (counter) {
-    counter.textContent = `Asteroides destruídos: ${asteroidsDestroyed} / ${requiredAsteroids}`;
+    counter.textContent = `Asteroids destroyed: ${asteroidsDestroyed} / ${requiredAsteroids}`;
   }
 }
 

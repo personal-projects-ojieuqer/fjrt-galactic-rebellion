@@ -83,13 +83,14 @@
   <div class="hint">Press space or click to move forward</div>
 
   <script>
-    // Manifesto das imagens AFTER
+    // Número de imagens "after" por nível
     const storyManifest = {
       "1": { "after": 2 },
       "2": { "after": 3 },
-      "3": { "after": 2 }
+      "3": { "after": 5 }
     };
 
+    // Obter nível atual
     const level = localStorage.getItem('storyLevel') || "1";
     const totalImages = storyManifest[level]?.after || 1;
     let currentIndex = 1;
@@ -97,15 +98,18 @@
 
     const img = document.getElementById('story-image');
 
+    // Função que devolve o caminho da imagem atual
     function getImagePath(index) {
       return `src/scenes/story/level${level}/after/img${index}.png`;
     }
 
+    // Avançar para a próxima imagem
     function nextImage() {
       if (isAnimating || currentIndex >= totalImages) return;
 
       isAnimating = true;
 
+      // Animação de saída da imagem atual
       img.style.opacity = 0;
       img.style.transform = 'translateX(-30px)';
 
@@ -113,79 +117,90 @@
         currentIndex++;
         img.src = getImagePath(currentIndex);
 
+        // Reinicia a posição e opacidade antes de mostrar
         img.style.transform = 'translateX(30px)';
         img.style.opacity = 0;
 
         void img.offsetWidth;
 
+        // Animação de entrada da nova imagem
         img.style.opacity = 1;
         img.style.transform = 'translateX(0)';
 
         setTimeout(() => {
           isAnimating = false;
+          // Se chegarmos ao fim da sequência de imagens
           if (currentIndex >= totalImages) {
             console.log("Fim das imagens AFTER.");
             
             document.querySelector('.hint').style.display = 'none';
 
-  const wrapper = document.querySelector('.story-wrapper');
-  const btnContainer = document.createElement('div');
-  btnContainer.style = `
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 20px;
-    z-index: 1000;
-  `;
+            // Criação de botões de navegação
+            const wrapper = document.querySelector('.story-wrapper');
+            const btnContainer = document.createElement('div');
+            btnContainer.style = `
+              position: absolute;
+              bottom: 40px;
+              left: 50%;
+              transform: translateX(-50%);
+              display: flex;
+              gap: 20px;
+              z-index: 1000;
+            `;
 
-const btnNext = document.createElement('button');
-btnNext.textContent = "On to the next chapter";
-btnNext.classList.add('story-btn');
-btnNext.onclick = () => {
-  const nextLevel = (parseInt(level) + 1).toString();
-  localStorage.setItem('storyLevel', nextLevel);
-  window.location.href = 'story-crawl.html';
-};
+            // Botão para avançar para o próximo capítulo
+            const btnNext = document.createElement('button');
+            if (level === "3") {
+              btnNext.textContent = "Restart Story Mode";  // Ou "Recomeçar Modo História"
+            } else {
+              btnNext.textContent = "On to the next chapter";
+            }
+            btnNext.classList.add('story-btn');
+            btnNext.onclick = () => {
+              const nextLevel = (parseInt(level) + 1).toString();
+              localStorage.setItem('storyLevel', nextLevel);
+              window.location.href = 'story-crawl.html';
+            };
 
-const btnMenu = document.createElement('button');
-btnMenu.textContent = "Return to the history menu";
-btnMenu.classList.add('story-btn');
-btnMenu.onclick = () => {
-  window.location.href = 'story-selection.html';
-};
+            // Botão para voltar ao menu de história
+            const btnMenu = document.createElement('button');
+            btnMenu.textContent = "Return to the history menu";
+            btnMenu.classList.add('story-btn');
+            btnMenu.onclick = () => {
+              window.location.href = 'story-selection.html';
+            };
 
-// Adiciona onde precisares no DOM, por exemplo:
-const container = document.createElement('div');
-container.classList.add('story-button-group');
-container.appendChild(btnNext);
-container.appendChild(btnMenu);
-document.body.appendChild(container);
-  btnContainer.appendChild(btnNext);
-  btnContainer.appendChild(btnMenu);
-  wrapper.appendChild(btnContainer);
-  return;
-          }
-        }, 600);
-      }, 600);
-    }
+            // Adiciona os botões ao ecrã
+            const container = document.createElement('div');
+            container.classList.add('story-button-group');
+            container.appendChild(btnNext);
+            container.appendChild(btnMenu);
+            document.body.appendChild(container);
+              btnContainer.appendChild(btnNext);
+              btnContainer.appendChild(btnMenu);
+              wrapper.appendChild(btnContainer);
+              return;
+            }
+          }, 600);// fim da animação de entrada
+        }, 600);// fim da animação de saída
+      }
 
-    function next() {
-      nextImage();
-    }
+      // Avançar ao clicar ou carregar espaço
+      function next() {
+        nextImage();
+      }
 
-    // Inicializar primeira imagem
-    img.src = getImagePath(currentIndex);
+      // Inicializar primeira imagem
+      img.src = getImagePath(currentIndex);
 
-    // Controles
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') next();
-    });
+      // Eventos de interação
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') next();
+      });
 
-    window.addEventListener('click', next);
+      window.addEventListener('click', next);
 
-    console.log(`Iniciado: AFTER - Nível ${level} - ${totalImages} imagens`);
+      console.log(`Iniciado: AFTER - Nível ${level} - ${totalImages} imagens`);
   </script>
 </body>
 </html>
